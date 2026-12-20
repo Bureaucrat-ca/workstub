@@ -1,6 +1,6 @@
 // The app's shell in a real browser: one route per screen, the old addresses still working, free
-// accounts kept out of the Professional workspace but never out of their account's settings,
-// and a signed-out visit brought back to where it was going.
+// accounts given the Work log and kept out of the rest of the Professional workspace but never out
+// of their account's settings, and a signed-out visit brought back to where it was going.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { accountApi, closeBrowser, page as newPage, signIn, siteSession, siteSessionOf, startPlan, startServer, user } from "./harness.mjs";
@@ -64,9 +64,29 @@ test("Connect a computer shows until a computer is connected, with or without a 
   assert.equal(await p.isVisible("#connect-card"), false, "a computer is connected");
 });
 
-test("a free account is kept out of the workspace, not out of its settings, and isn't shown a dashboard", async () => {
+test("a free account has the Work log: its work by day, opened and added to; no documents from it", async () => {
+  free.record({ id: "beta", cwd: free.work("birch"), start: new Date(`${day(2)}T09:00:00`), minutes: 40, files: ["b.ts"] });
+  assert.equal(free.ws("assign", "claude-code-beta", "Birchwood").code, 0);
+  assert.equal(free.ws("sync").code, 0);
   const p = await page(free);
-  for (const path of ["/app", "/app#overview", "/app#work", "/app#make", "/app#documents", "/app#clients/Alderbrook", "/app#numbers", "/app#overview/analytics", "/app#entry/x"]) {
+  assert.deepEqual(await at(p, "/app#work"), { view: "work", nav: "work", hash: "#work" });
+  assert.equal(await p.locator(".side a[data-route=work]").isVisible(), true, "in the nav");
+  assert.equal(await p.isVisible("#w-make"), false, "making documents is Professional's");
+  assert.equal(await p.isVisible("#w-add-open"), true, "work added by hand");
+  await at(p, "/app#work/list");
+  await p.waitForFunction(() => document.querySelectorAll("#w-rows tr").length === 1);
+  await p.locator("#w-rows tr").getByRole("link", { name: /^View/ }).click();
+  await p.waitForFunction(() => !document.querySelector("[data-view=entry]").hidden);
+  assert.match((await where(p)).hash, /^#entry\//);
+  await p.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await p.locator(".tabbar a[data-route=work]").isVisible(), true, "on a phone's tab bar");
+  assert.deepEqual(p.errors, []);
+  await p.close();
+});
+
+test("a free account is kept out of the rest of the workspace, not out of its settings, and isn't shown a dashboard", async () => {
+  const p = await page(free);
+  for (const path of ["/app", "/app#overview", "/app#make", "/app#documents", "/app#clients/Alderbrook", "/app#numbers", "/app#overview/analytics"]) {
     const w = await at(p, path);
     assert.equal(w.view, "home", path);
     assert.ok(["", "#home"].includes(w.hash), `${path} -> ${w.hash}`);
@@ -81,7 +101,7 @@ test("a free account is kept out of the workspace, not out of its settings, and 
   await p.waitForSelector("#plan-title:not(:empty)");
   assert.doesNotMatch(await p.evaluate(() => document.querySelector("#shell").innerText), /\bfree\b/i, "no Free label");
   assert.equal(await p.isVisible("#manage"), false);
-  assert.equal(await p.locator(".side a[data-route=work]").isVisible(), false);
+  for (const r of ["overview", "documents", "clients"]) assert.equal(await p.locator(`.side a[data-route=${r}]`).isVisible(), false, r);
   assert.deepEqual(p.errors, []);
   await p.close();
 });

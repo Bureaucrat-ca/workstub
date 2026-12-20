@@ -396,7 +396,7 @@ html.app.dark{--k1:#3fa66c;--k2:#338ced;--k3:#d28e05;--k4:#9887ef;--k0:#7f8f84}
       <nav aria-label="Workspace" id="side-nav">
         <a href="#overview" data-route="overview" data-pro data-icon="overview">Overview</a>
         <a href="#home" data-route="home" data-free data-icon="home">Home</a>
-        <a href="#work" data-route="work" data-pro data-icon="work">Work log</a>
+        <a href="#work" data-route="work" data-icon="work">Work log</a>
         <a href="#documents" data-route="documents" data-pro data-icon="documents">Documents</a>
         <a href="#clients" data-route="clients" data-pro data-icon="clients">Clients</a>
         <a href="#settings" data-route="settings" data-icon="settings">Settings</a>
@@ -429,7 +429,7 @@ html.app.dark{--k1:#3fa66c;--k2:#338ced;--k3:#d28e05;--k4:#9887ef;--k0:#7f8f84}
     <div class="card">
       <p class="eyebrow">Workstub Professional</p>
       <h2>Your paperwork, done for you.</h2>
-      <p class="muted">Timesheets and invoices with a proof, emailed to you each billing cycle, and this app.</p>
+      <p class="muted">Timesheets and invoices with a proof, emailed to you each billing cycle, and your Overview and Analytics.</p>
       <div class="acts"><button type="button" class="btn-primary" data-plan="pro" data-track="trial_click"><span>Get Professional · <span data-price="19" data-currency="USD">US$19</span>/month</span></button></div>
       <p class="small muted" style="margin:10px 0 0">Charged when you start. Cancel anytime.</p>
     </div>
@@ -551,7 +551,7 @@ html.app.dark{--k1:#3fa66c;--k2:#338ced;--k3:#d28e05;--k4:#9887ef;--k0:#7f8f84}
 
 <!-- Work log -->
 <section data-view="work" hidden>
-  <div class="phead"><div><h1>Work log</h1></div><div class="acts"><a class="btn" href="#make" id="w-make">Create documents</a><button type="button" class="btn-primary" id="w-add-open">Add work</button></div></div>
+  <div class="phead"><div><h1>Work log</h1></div><div class="acts"><a class="btn" href="#make" id="w-make" data-pro>Create documents</a><button type="button" class="btn-primary" id="w-add-open">Add work</button></div></div>
   <nav class="subtabs" aria-label="Work log">
     <a href="#work" data-wview="month">Month</a>
     <a href="#work/list" data-wview="list">List</a>
@@ -852,7 +852,7 @@ html.app.dark{--k1:#3fa66c;--k2:#338ced;--k3:#d28e05;--k4:#9887ef;--k0:#7f8f84}
   <nav class="tabbar" aria-label="Workspace, short">
     <a href="#overview" data-route="overview" data-pro data-icon="overview">Overview</a>
     <a href="#home" data-route="home" data-free data-icon="home">Home</a>
-    <a href="#work" data-route="work" data-pro data-icon="work">Work</a>
+    <a href="#work" data-route="work" data-icon="work">Work</a>
     <a href="#documents" data-route="documents" data-pro data-icon="documents">Documents</a>
     <a href="#clients" data-route="clients" data-pro data-icon="clients">Clients</a>
     <a href="#settings" data-route="settings" data-icon="settings">Settings</a>

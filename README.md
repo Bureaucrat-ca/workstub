@@ -84,14 +84,15 @@ Made by Workstub from sample data.
 | Automatic recording and sync across your computers | Yes | Yes |
 | Hours, clients and earnings in your agent, and the status line | Yes | Yes |
 | Hosted MCP server and HTTP API | Yes | Yes |
+| Your Work log in the web app at [workstub.dev/app](https://workstub.dev/app) | Yes | Yes |
 | Previews of your documents, marked PREVIEW | Yes | Yes |
 | Download or delete everything | Yes | Yes |
 | Timesheets and invoices, with a proof anyone can verify | | Yes |
 | Emailed to you each billing cycle | | Yes |
-| The web app at [workstub.dev/app](https://workstub.dev/app) | | Yes |
+| The rest of the web app: Overview, Analytics, Clients, Documents | | Yes |
 
 No card for Free. Professional is charged when you start; no trial; cancel anytime. Cancelling
-keeps recording, sync, your records, the MCP server, the API, export and deletion working. Current
+keeps recording, sync, your records, the Work log, the MCP server, the API, export and deletion working. Current
 plans: [workstub.dev/#pricing](https://workstub.dev/#pricing).
 
 ## Work records and verification

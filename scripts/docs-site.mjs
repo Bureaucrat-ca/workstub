@@ -385,9 +385,9 @@ ${pre("Show my recovery code.")}
 <h2 id="account">Your account</h2>
 <p>Sign in with Google or an emailed code; no password, no card. Manage it at <a href="/account">workstub.dev/account</a>: plan, API keys, chat backups, download and delete.</p>
 <h2 id="plans">Free and Professional</h2>
-<p><strong>Free</strong>: recording, sync, your hours, clients and earnings through your agent, the MCP server and the API, and previews of your documents, marked PREVIEW.</p>
-<p><strong>Workstub Professional</strong>, <span data-price="19" data-currency="USD">US$19</span> a month, charged when you start; cancel anytime. It adds timesheets and invoices with Workstub's proof, delivery each billing cycle, the app at <a href="/app">workstub.dev/app</a>, and keeping chats (off by default, encrypted with your record key).</p>
-<p>If you cancel, the plan runs to the end of the period you paid for. Recording, sync, the MCP server, the API, downloading and deleting your data keep working. 90 days after the plan ends we delete what only Professional made on our side: the list of documents made and sent, and the delivery record. Documents you downloaded are yours.</p>
+<p><strong>Free</strong>: recording, sync, your hours, clients and earnings through your agent, the MCP server and the API, your Work log in the app at <a href="/app">workstub.dev/app</a>, and previews of your documents, marked PREVIEW.</p>
+<p><strong>Workstub Professional</strong>, <span data-price="19" data-currency="USD">US$19</span> a month, charged when you start; cancel anytime. It adds timesheets and invoices with Workstub's proof, delivery each billing cycle, the rest of the app (Overview, Analytics, Clients, Documents), and keeping chats (off by default, encrypted with your record key).</p>
+<p>If you cancel, the plan runs to the end of the period you paid for. Recording, sync, the Work log, the MCP server, the API, downloading and deleting your data keep working. 90 days after the plan ends we delete what only Professional made on our side: the list of documents made and sent, and the delivery record. Documents you downloaded are yours.</p>
 <h2 id="data">Your data</h2>
 ${table(["What", "How"], [
   ["Everything the account holds, as JSON", "<a href=\"/account\">Account page</a> → <em>Download your data</em>"],

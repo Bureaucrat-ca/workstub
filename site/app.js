@@ -1,10 +1,11 @@
 // The Workstub app at workstub.dev/app: one page, one shell, a screen per #route.
+//   Every account: #work, #work/assign (at the sessions to assign), #entry/<key> (the Work log).
 //   Professional: #overview, #overview/analytics[/earnings|time|clients] (also the old #numbers),
-//     #work, #work/assign (at the sessions to assign), #entry/<key>, #documents, #make, #clients,
-//     #clients/<name>, #clients/<name>/rate (at the rate),
+//     #documents, #make, #clients, #clients/<name>, #clients/<name>/rate (at the rate),
 //     #settings/<business|account|connections|data|preferences> (#settings alone: the index of
 //     them on a phone, Business on a desktop).
-//   Free: #home and #settings/<account|connections|data>; the workspace's routes lead home.
+//   Free: #home, the Work log and #settings/<account|connections|data>; the rest of the
+//     workspace's routes lead home.
 // It works over the API (lib/api.mjs) with the plan token got at sign-in (/v1, Professional) or
 // the site session (/api, and /v1 for free accounts). Signed out, it sends you to /account, which
 // brings you back to the same route. The old /account page's controls live in #settings.
@@ -18,7 +19,7 @@ import * as settings from "/ws/settings.js";
 import * as home from "/ws/home.js";
 import * as problem from "/ws/problem.js";
 
-const PRO_ONLY = new Set(["overview", "analytics", "work", "entry", "documents", "make", "clients", "client"]);
+const PRO_ONLY = new Set(["overview", "analytics", "documents", "make", "clients", "client"]);
 const SETTINGS = ["business", "account", "connections", "data", "preferences"];
 const PRO_SETTINGS = new Set(["business"]);
 const NAV = { analytics: "overview", entry: "work", make: "documents", client: "clients" };
@@ -37,8 +38,8 @@ function parse(hash) {
 }
 const VIEWS = ["earnings", "time", "clients"];
 
-// Which screen a route shows, for this account (an entitlement guard: free accounts get home
-// and the account's settings, never the Professional workspace).
+// Which screen a route shows, for this account (an entitlement guard: free accounts get home,
+// the Work log and the account's settings, never the rest of the Professional workspace).
 // narrow: a phone's or tablet's layout, where #settings alone is the index of its sections.
 export function resolve(hash, pro, narrow = false) {
   let { name, arg, at } = parse(hash);
@@ -128,7 +129,7 @@ async function start() {
   if (/[?&]paid=1/.test(location.search)) { if (me.plan) window.wsTrack?.("plan_active", { plan: me.plan }); history.replaceState(null, "", "/app#settings/account"); }
   $("shell").hidden = false;
   try { await loadClients(); } catch {}
-  if (me.pro) work.fromLink();
+  if (me.pro) work.fromLink(); // the delivery email's link: resend, Professional's
   route();
   addEventListener("hashchange", route);
   problem.fromLink();

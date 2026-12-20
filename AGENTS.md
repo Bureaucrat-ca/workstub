@@ -21,7 +21,8 @@ Free (MIT recorder + a free account, no card): recording, `import` (past session
 the agents' transcripts, marked as imported), secret stripping, hash chains, summaries,
 assignments; sign-in (Google or emailed code), sync from every computer, the MCP server at
 workstub.dev/mcp (OAuth browser sign-in) and the /v1 API (`lib/api.mjs`) with API keys, earnings,
-the status line, and document previews (`preview: "files"`: PDFs marked PREVIEW, no proof, no
+the status line, the app's Work log (site/app.js: every other screen but settings is
+Professional's), and document previews (`preview: "files"`: PDFs marked PREVIEW, no proof, no
 number, not kept). 1 GB of records per account; 2000 requests a day (sync apart: 20,000): guards against abuse,
 never told to users (no page or doc names them, none says "unlimited"; tests/limits-copy.test.mjs).
 
@@ -30,10 +31,11 @@ documents made on the account (timesheet .xlsx and invoice PDF, en/fr/es, taxes 
 per-client terms) with a hidden proof (Workstub signature + RFC 3161 timestamp, checked at
 /verify); one email to the contractor per client billing cycle (both documents, the total,
 a few numbers; up to 14 days early), documents emailed on demand (50 a day), never to clients;
-the app at workstub.dev/app with its Overview and Analytics (lib/earnings.mjs, lib/stats.mjs); opt-in
+the rest of the app at workstub.dev/app: Overview and Analytics (lib/earnings.mjs, lib/stats.mjs),
+Clients and Documents; opt-in
 encrypted chat backup. Without it, making documents answers 402 with the conversion message
 (`server/offer.mjs`). Documents are made only on the server: there is no gate in public code.
-After a plan ends: recording, sync, MCP, API, export and delete stay; the documents list
+After a plan ends: recording, sync, the Work log, MCP, API, export and delete stay; the documents list
 and ledger are deleted after 90 days.
 
 ## Layout

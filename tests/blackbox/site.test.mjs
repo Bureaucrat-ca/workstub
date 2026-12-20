@@ -179,7 +179,7 @@ test("the homepage leads with its headline, one Install button and a work log as
   assert.match(await p.textContent(".statusline-demo"), /^Acme Systems · Today [\d.]+ h · \$[\d,.]+ │ Nov [\d.]+ h · \$[\d,.]+ unbilled$/);
   // Pricing: the same plans and prices, what each gives in a few lines.
   assert.deepEqual(await p.$$eval("#pricing .plan", (ps) => ps.map((x) => x.querySelector(".amount").textContent.replace(/\s+/g, " ").trim())), ["$0", "US$19 / month"]);
-  assert.deepEqual(await p.$$eval("#pricing li", (li) => li.map((l) => l.textContent.trim())), ["Recording and sync, on every computer", "Hours and earnings in your agent, the MCP server and the API", "Document previews, marked PREVIEW", "Timesheets and invoices, each with a proof", "Emailed to you each billing cycle", "The web app: Overview, Work log, Analytics"]);
+  assert.deepEqual(await p.$$eval("#pricing li", (li) => li.map((l) => l.textContent.trim())), ["Recording and sync, on every computer", "Hours and earnings in your agent, the MCP server and the API", "Your work log in the web app", "Document previews, marked PREVIEW", "Timesheets and invoices, each with a proof", "Emailed to you each billing cycle", "The web app's Overview, Analytics and clients"]);
   assert.equal(await p.locator("#faq details").count(), 4);
   assert.deepEqual(p.errors, []);
   await p.close();

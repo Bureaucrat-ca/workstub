@@ -95,3 +95,22 @@ test("the analytics question comes on the docs pages too, fits a phone, and No i
   assert.deepEqual(p.errors, []);
   await p.close();
 });
+
+test("the docs' index lists each topic as a ruled row, its name beside what it is; no cards", async () => {
+  for (const width of [1280, 390]) {
+    const p = await page({ width });
+    await noConsent(p);
+    await p.goto(server.url + "/docs");
+    const rows = await p.$$eval(".docs-cards a", (as) => as.map((a) => {
+      const r = a.getBoundingClientRect(), list = a.closest("ul").getBoundingClientRect(), s = getComputedStyle(a);
+      return { full: Math.abs(r.width - list.width) < 1, radius: s.borderTopLeftRadius, sides: s.borderLeftWidth, beside: a.querySelector("span").getBoundingClientRect().top < a.querySelector("b").getBoundingClientRect().bottom, h: r.height };
+    }));
+    assert.equal(rows.length, GROUPS.flatMap(([, s]) => s).length);
+    for (const r of rows) {
+      assert.ok(r.full && r.radius === "0px" && r.sides === "0px", `${width}px: ${JSON.stringify(r)}`);
+      assert.equal(r.beside, width > 700, `${width}px: name ${width > 700 ? "beside" : "over"} what it is`);
+      assert.ok(r.h >= 44, `${width}px: a row a thumb can hit`);
+    }
+    await p.close();
+  }
+});

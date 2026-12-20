@@ -9,14 +9,17 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/site.css">
 <style>
-.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:8px 0 24px}
-.ways div{border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 20px}
+/* Design kit: one narrow column; who to write to, ruled rows; then the form */
+.contact-page{max-width:670px}
+.ways{margin:20px 0 28px;border-top:1px solid var(--line-strong)}
+.ways div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:2px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
 .ways b{color:var(--ink)}
-.ways p{margin:4px 0 0;font-size:15px}
+.ways p{margin:0;font-size:15px}
+.contact-page .form{max-width:none}
 .contact .err{margin:4px 0 0}
 .status:empty{display:none}
 .status.sent{background:var(--mint);color:var(--accent);font-weight:600;border-radius:var(--r);padding:10px 14px;margin-top:12px}
-@media (max-width:720px){.ways{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){.ways div{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -28,7 +31,7 @@
   <a class="btn btn-primary cta" href="/#install">Install free</a>
   <details class="more"><summary aria-label="More links"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><div class="more-menu"><a href="/#product">Product</a><a href="/#pricing">Pricing</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="https://github.com/bureaucrat-ca/workstub">GitHub</a><a href="/#install">Install free</a></div></details>
 </div></header>
-<main id="main" class="wrap doc">
+<main id="main" class="wrap doc contact-page">
 <h1>Contact</h1>
 <div class="ways">
   <div><b>Questions and billing</b><p class="muted">Write below or email <a href="mailto:support@workstub.dev">support@workstub.dev</a>. We usually answer within a few days.</p></div>

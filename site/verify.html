@@ -9,11 +9,15 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/site.css">
 <style>
-.drop{display:grid;justify-items:center;gap:8px;border:2px dashed #b9cfc1;border-radius:var(--r-lg);padding:40px 16px;text-align:center;background:var(--subtle);cursor:pointer;margin:24px 0 8px;font-weight:400;font-size:16px}
+/* Design kit: one compact control, its formats and the local-only check in view */
+.verify{max-width:670px}
+.drop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;border:1px dashed var(--line-strong);border-radius:6px;padding:20px 22px;background:var(--tint);cursor:pointer;margin:24px 0 8px;font-weight:400;font-size:16px}
+.drop>span:first-of-type{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center}
+.drop>span:first-of-type .big{grid-row:span 2}
 .drop:hover,.drop.over{border-color:var(--accent);background:var(--mint)}
 .drop:focus-within{outline:2px solid var(--accent);outline-offset:2px}
-.drop b{font-size:18px;color:var(--ink)}
-.drop .big{width:36px;height:36px;color:var(--accent)}
+.drop b{font-size:17px;color:var(--ink)}
+.drop .big{width:30px;height:30px;color:var(--accent)}
 .drop .pick{pointer-events:none}
 .local{display:flex;gap:6px;align-items:center}
 .verdict{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 12px;border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 18px;margin:24px 0 12px;font-weight:600;font-size:17px;color:var(--ink)}
@@ -38,6 +42,7 @@
 .cap.unverified{color:var(--danger)}
 #lines th,#lines td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border)}
 @media (max-width:900px){#lines td{padding:0;border:0}}
+@media (max-width:640px){.drop .pick{flex:1 1 100%}}
 #lines td.n{text-align:right;font-variant-numeric:tabular-nums}
 .again{margin:12px 0 0}
 .limits{margin-top:28px}
@@ -52,15 +57,14 @@
   <a class="btn btn-primary cta" href="/#install">Install free</a>
   <details class="more"><summary aria-label="More links"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><div class="more-menu"><a href="/#product">Product</a><a href="/#pricing">Pricing</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="https://github.com/bureaucrat-ca/workstub">GitHub</a><a href="/#install">Install free</a></div></details>
 </div></header>
-<main id="main" class="wrap doc">
+<main id="main" class="wrap doc verify">
 <h1>Verify a document</h1>
 <p class="lead">Check that a timesheet or invoice from Workstub is authentic and unchanged.</p>
 <label class="drop" id="drop" for="file">
-  <svg class="i big" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg>
+  <span><svg class="i big" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg>
   <b>Drop the file here</b>
-  <span class="muted">or</span>
+  <span class="small muted">PDF or XLSX, as it was emailed</span></span>
   <span class="btn btn-primary pick">Choose a file</span>
-  <span class="small muted">PDF or XLSX, as it was emailed</span>
   <input type="file" id="file" accept=".pdf,.xlsx" class="vh">
 </label>
 <p class="small muted local"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Checked in your browser. The file is never uploaded.</p>

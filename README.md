@@ -93,7 +93,7 @@ Made by Workstub from sample data.
 
 No card for Free. Professional is charged when you start; no trial; cancel anytime. Cancelling
 keeps recording, sync, your records, the Work log, the MCP server, the API, export and deletion working. Current
-plans: [workstub.dev/#pricing](https://workstub.dev/#pricing).
+plans: [workstub.dev/pricing](https://workstub.dev/pricing).
 
 ## Work records and verification
 

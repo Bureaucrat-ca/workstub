@@ -15,10 +15,6 @@
    the install, documents, pricing, questions). Shared pieces (header, buttons, tabs, .cmd,
    footer) are in site.css. */
 body{background:var(--page)}
-.mk{padding:48px 0;border-top:1px solid var(--line)}
-.mk h2{font-size:clamp(27px,3vw,36px);letter-spacing:-.015em;line-height:1.15;margin:0}
-.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 32px;flex-wrap:wrap;margin:0 0 24px}
-.head p{margin:0;color:var(--muted);max-width:30em}
 /* Hero: centred copy, then the work log as wide as the page */
 .hero{padding:52px 0 0}
 .hero-copy{text-align:center;max-width:760px;margin:0 auto}
@@ -101,28 +97,6 @@ button.wl-d:hover{background:var(--selected)}
 .proof p{margin:0;color:var(--muted)}
 .proof b{color:var(--ink)}
 .proof a{font-weight:600;white-space:nowrap}
-/* Pricing: two plans side by side, one rule between them */
-.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong)}
-.plan{padding:22px 32px 26px 0;display:flex;flex-direction:column}
-.plan+.plan{border-left:1px solid var(--line);padding:22px 0 26px 32px}
-.plan h3{margin:0;font-size:17px;color:var(--green)}
-.plan .amount{font:400 42px/1.15 var(--font-mono);letter-spacing:-.05em;margin:8px 0 0}
-.plan .amount small{font-size:14px;color:var(--muted);letter-spacing:0}
-.plan .terms{font-size:14px;color:var(--muted);margin:4px 0 14px}
-.plan ul{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:7px;flex:1;align-content:start}
-.plan li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;font-size:15px}
-.plan li .i{color:var(--green);margin-top:3px}
-.plan .btn{align-self:flex-start}
-/* Questions */
-.qa{display:grid;grid-template-columns:minmax(0,.42fr) minmax(0,1fr);gap:24px 40px}
-.qa .small{margin:10px 0 0}
-.faq details{border-bottom:1px solid var(--line)}
-.faq details:first-child{border-top:1px solid var(--line)}
-.faq summary{cursor:pointer;padding:14px 0;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";color:var(--green);font-size:22px;line-height:1;font-weight:400}
-.faq details[open] summary::after{content:"\2212"}
-.faq details p{margin:0 0 16px;color:var(--muted);max-width:68ch}
 .start .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px 32px}
 .site-f{margin-top:0}
 @media (max-width:960px){
@@ -155,12 +129,9 @@ button.wl-d:hover{background:var(--selected)}
   .wl-d[aria-pressed=true]{padding:3px 2px}
   .wl-d .h{font-size:12px}
   .wl-foot{padding:8px 12px}
-  .mk{padding:36px 0}
-  .papers,.plans,.qa{grid-template-columns:minmax(0,1fr)}
+  .papers{grid-template-columns:minmax(0,1fr)}
   .paper>a{padding:10px}
-  .plan,.plan+.plan{padding:20px 0 24px;border-left:0}
-  .plan+.plan{border-top:1px solid var(--line)}
-  .plan .btn,.start .btn{width:100%}
+  .start .btn{width:100%}
 }
 @media (max-width:400px){
   .wl-d .u{display:none}
@@ -183,10 +154,10 @@ button.wl-d:hover{background:var(--selected)}
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-h"><div class="wrap">
   <a class="brand" href="/" aria-label="Workstub, home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#20583d"/><path d="M10 13 Q10 9 14 9 H43 L54 20 V53 L50.33 56.6 L46.67 53 L43.00 56.6 L39.33 53 L35.67 56.6 L32.00 53 L28.33 56.6 L24.67 53 L21.00 56.6 L17.33 53 L13.67 56.6 L10.00 53 Z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><rect x="14" y="13" width="36" height="22" rx="3" fill="#20583d"/><path d="M21.5 18.5 L25.8 29.5 L32 21.8 L38.2 29.5 L42.5 18.5" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M43 9 L54 20 H46.5 Q43 20 43 16.5 Z" fill="#f5c542" stroke="#f5c542" stroke-width="1.2" stroke-linejoin="round"/><rect x="15" y="39.5" width="34" height="3.4" rx="1.7" fill="#20583d"/><rect x="15" y="45.5" width="20" height="3.4" rx="1.7" fill="#20583d"/></svg>Workstub</a>
-  <nav aria-label="Main"><a href="/#product">Product</a><a href="/#pricing">Pricing</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="https://github.com/bureaucrat-ca/workstub">GitHub</a></nav>
+  <nav aria-label="Main"><a href="/#product">Product</a><a href="/pricing">Pricing</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="https://github.com/bureaucrat-ca/workstub">GitHub</a></nav>
   <a class="btn signin" href="/account" data-signin>Sign in</a>
   <a class="btn btn-primary cta" href="/#install">Install free</a>
-  <details class="more"><summary aria-label="More links"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><div class="more-menu"><a href="/#product">Product</a><a href="/#pricing">Pricing</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="https://github.com/bureaucrat-ca/workstub">GitHub</a><a href="/#install">Install free</a></div></details>
+  <details class="more"><summary aria-label="More links"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><div class="more-menu"><a href="/#product">Product</a><a href="/pricing">Pricing</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="https://github.com/bureaucrat-ca/workstub">GitHub</a><a href="/#install">Install free</a></div></details>
 </div></header>
 
 <main id="main">
@@ -271,7 +242,7 @@ button.wl-d:hover{background:var(--selected)}
 </div></section>
 
 <section class="mk" id="pricing" aria-labelledby="price-h"><div class="wrap">
-  <div class="head"><h2 id="price-h">Pricing</h2></div>
+  <div class="head"><h2 id="price-h">Pricing</h2><a class="tap arrow" href="/pricing">Compare plans</a></div>
   <div class="plans">
     <div class="plan">
       <h3>Free</h3>

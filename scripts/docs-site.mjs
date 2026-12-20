@@ -484,10 +484,10 @@ function shell({ slug, title, description, article }) {
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-h"><div class="wrap">
   <a class="brand" href="/" aria-label="Workstub, home">${BRAND}Workstub</a>
-  <nav aria-label="Main"><a href="/#product">Product</a><a href="/#pricing">Pricing</a><a href="/docs" aria-current="page">Docs</a><a href="/verify">Verify</a><a href="${GH}">GitHub</a></nav>
+  <nav aria-label="Main"><a href="/#product">Product</a><a href="/pricing">Pricing</a><a href="/docs" aria-current="page">Docs</a><a href="/verify">Verify</a><a href="${GH}">GitHub</a></nav>
   <a class="btn signin" href="/account" data-signin>Sign in</a>
   <a class="btn btn-primary cta" href="/#install">Install free</a>
-  <details class="more"><summary aria-label="More links"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><div class="more-menu"><a href="/#product">Product</a><a href="/#pricing">Pricing</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="${GH}">GitHub</a><a href="/#install">Install free</a></div></details>
+  <details class="more"><summary aria-label="More links"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><div class="more-menu"><a href="/#product">Product</a><a href="/pricing">Pricing</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="${GH}">GitHub</a><a href="/#install">Install free</a></div></details>
 </div></header>
 <div class="wrap docs-layout">
 <aside class="docs-side" aria-label="Documentation"><nav aria-label="Documentation">${nav(slug)}</nav></aside>
@@ -542,7 +542,7 @@ ${GROUPS.map(([name, slugs]) => `<h2>${name}</h2>\n<ul class="docs-cards">${slug
 }
 
 // Every public page, for search engines (robots.txt points to it). The app and account are not.
-export const PUBLIC = ["", "docs", ...ORDER.map((s) => `docs/${s}`), "verify", "contact", "privacy", "terms"];
+export const PUBLIC = ["", "pricing", "docs", ...ORDER.map((s) => `docs/${s}`), "verify", "contact", "privacy", "terms"];
 const sitemap = () => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${PUBLIC.map((p) => `<url><loc>https://workstub.dev/${p}</loc></url>`).join("\n")}

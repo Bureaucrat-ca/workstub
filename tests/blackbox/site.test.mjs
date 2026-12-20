@@ -7,7 +7,7 @@ let server;
 before(async () => { server = await startServer(); });
 after(async () => { server.stop(); await closeBrowser(); });
 
-const PAGES = ["/", "/app", "/docs", "/docs/install", "/docs/mcp-api", "/account", "/privacy", "/terms", "/contact"];
+const PAGES = ["/", "/pricing", "/app", "/docs", "/docs/install", "/docs/mcp-api", "/account", "/privacy", "/terms", "/contact"];
 
 for (const width of [1280, 390]) test(`every page loads clean at ${width}px, and every internal link resolves`, async () => {
   const p = await page({ width });
@@ -302,4 +302,39 @@ test("every page's footer credits Bureaucrat Inc. once, as a link to bureaucrat.
     assert.equal((footer.match(/Bureaucrat Inc\./g) || []).length, 1, `${path}: once`);
     assert.ok(footer.includes('<a href="https://www.bureaucrat.ca/">Bureaucrat Inc.</a>'), `${path}: the link`);
   }
+});
+
+test("/pricing: the same two plans as the homepage, then every feature side by side, and questions; every page's Pricing leads there", async () => {
+  const plans = async (p) => p.$$eval(".plans .plan", (ps) => ps.map((x) => ({ amount: x.querySelector(".amount").textContent.replace(/\s+/g, " ").trim(), items: [...x.querySelectorAll("li")].map((l) => l.textContent.trim()) })));
+  const p = await page({ width: 1280 });
+  await p.goto(server.url + "/");
+  const home = await plans(p);
+  assert.equal(await p.getAttribute("#pricing a[href='/pricing']", "href"), "/pricing", "the homepage links to the comparison");
+  const res = await p.goto(server.url + "/pricing");
+  assert.equal(res.status(), 200);
+  assert.equal((await p.innerText("h1")).trim(), "Pricing");
+  assert.deepEqual(await plans(p), home, "one set of plans");
+  assert.equal(await p.getAttribute(".site-h nav a[aria-current=page]", "href"), "/pricing");
+  // The comparison: a row per feature, Free and Professional; everything a plan lists is in it.
+  const rows = await p.$$eval("table.compare tbody tr:not(.group)", (trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent.trim())));
+  assert.ok(rows.length >= 10, `${rows.length} rows`);
+  const names = rows.map((r) => r[0]);
+  for (const item of home.flatMap((x) => x.items)) assert.ok(names.some((n) => n.toLowerCase() === item.toLowerCase()), `"${item}" is compared`);
+  for (const r of rows) assert.equal(r.length, 3, r[0]);
+  assert.ok(await p.locator("#faq details").count() >= 3);
+  assert.equal(await p.getAttribute("main a.btn-primary[data-track=trial_click]", "href"), "/account");
+  assert.doesNotMatch(await p.textContent("main"), /\b1 GB\b|requests a day|quota|unlimited|trial|annual/i);
+  for (const path of ["/", "/docs", "/verify", "/contact", "/privacy", "/terms", "/account"]) {
+    await p.goto(server.url + path);
+    assert.equal(await p.getAttribute(".site-h nav a:has-text('Pricing')", "href"), "/pricing", path);
+  }
+  const map = await (await fetch(server.url + "/sitemap.xml")).text();
+  assert.match(map, /<loc>https:\/\/workstub\.dev\/pricing<\/loc>/);
+  assert.deepEqual(p.errors, []);
+  await p.close();
+  const phone = await page({ width: 360 });
+  await phone.goto(server.url + "/pricing");
+  assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no sideways scroll on a phone");
+  assert.deepEqual(phone.errors, []);
+  await phone.close();
 });

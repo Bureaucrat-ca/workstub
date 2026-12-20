@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pricing · Workstub</title>
+<link rel="canonical" href="https://workstub.dev/pricing">
+<meta name="description" content="Workstub is free to record, sync and ask your agent for your hours. Workstub Professional, US$19 a month, makes and delivers your timesheets and invoices.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css">
+<style>
+/* /pricing (design kit: a flat rate sheet, then one table comparing the plans, then questions).
+   The plans' markup is the homepage's; tests/blackbox/site.test.mjs holds them equal. */
+body{background:var(--page)}
+.pricing{max-width:900px}
+.pricing>h1{font-size:clamp(34px,4vw,48px);margin:48px 0 8px}
+.pricing>.lead{margin:0 0 28px}
+.compare{margin:0;font-size:15px;table-layout:fixed}
+.compare thead th{font-size:13px;color:var(--muted);padding:12px 0;border-bottom:1px solid var(--line-strong)}
+.compare th,.compare td{padding:11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.compare tbody th{font-weight:400;font-size:inherit;color:var(--ink);padding-right:16px}
+.compare col.c{width:8.5em}
+.compare td,.compare thead th+th{text-align:center}
+.compare td .i{color:var(--green);width:18px;height:18px}
+.compare .no{color:var(--muted)}
+.compare tr.group th{padding-top:22px;font-weight:650;font-size:14px;color:var(--green);border-bottom:1px solid var(--line-strong)}
+@media (max-width:640px){.compare{font-size:14px}.compare col.c{width:5.2em}.compare thead th{font-size:12px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"/><path d="M20.054 15.987H3.946"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-h"><div class="wrap">
+  <a class="brand" href="/" aria-label="Workstub, home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#20583d"/><path d="M10 13 Q10 9 14 9 H43 L54 20 V53 L50.33 56.6 L46.67 53 L43.00 56.6 L39.33 53 L35.67 56.6 L32.00 53 L28.33 56.6 L24.67 53 L21.00 56.6 L17.33 53 L13.67 56.6 L10.00 53 Z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><rect x="14" y="13" width="36" height="22" rx="3" fill="#20583d"/><path d="M21.5 18.5 L25.8 29.5 L32 21.8 L38.2 29.5 L42.5 18.5" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M43 9 L54 20 H46.5 Q43 20 43 16.5 Z" fill="#f5c542" stroke="#f5c542" stroke-width="1.2" stroke-linejoin="round"/><rect x="15" y="39.5" width="34" height="3.4" rx="1.7" fill="#20583d"/><rect x="15" y="45.5" width="20" height="3.4" rx="1.7" fill="#20583d"/></svg>Workstub</a>
+  <nav aria-label="Main"><a href="/#product">Product</a><a href="/pricing" aria-current="page">Pricing</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="https://github.com/bureaucrat-ca/workstub">GitHub</a></nav>
+  <a class="btn signin" href="/account" data-signin>Sign in</a>
+  <a class="btn btn-primary cta" href="/#install">Install free</a>
+  <details class="more"><summary aria-label="More links"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><div class="more-menu"><a href="/#product">Product</a><a href="/pricing">Pricing</a><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="https://github.com/bureaucrat-ca/workstub">GitHub</a><a href="/#install">Install free</a></div></details>
+</div></header>
+
+<main id="main" class="wrap pricing">
+<h1>Pricing</h1>
+<p class="lead">Free to record. Professional for your documents.</p>
+  <div class="plans">
+    <div class="plan">
+      <h3>Free</h3>
+      <p class="amount">$0</p>
+      <p class="terms">No card.</p>
+      <ul>
+        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Recording and sync, on every computer</span></li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Hours and earnings in your agent, the MCP server and the API</span></li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Your work log in the web app</span></li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Document previews, marked PREVIEW</span></li>
+      </ul>
+      <a class="btn btn-lg" href="/#install">Install free</a>
+    </div>
+    <div class="plan paid">
+      <h3>Professional</h3>
+      <p class="amount"><span data-price="19" data-currency="USD">US$19</span><small> / month</small></p>
+      <p class="terms">Charged when you start. Cancel anytime.</p>
+      <ul>
+        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Timesheets and invoices, each with a proof</span></li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Emailed to you each billing cycle</span></li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>The web app's Overview, Analytics and clients</span></li>
+      </ul>
+      <a class="btn btn-primary btn-lg" href="/account" data-track="trial_click">Get Professional</a>
+    </div>
+  </div>
+
+<section class="mk" id="compare" aria-labelledby="compare-h">
+  <div class="head"><h2 id="compare-h">Compare plans</h2></div>
+  <table class="compare">
+    <colgroup><col><col class="c"><col class="c"></colgroup>
+    <thead><tr><th scope="col"><span class="vh">Feature</span></th><th scope="col">Free</th><th scope="col">Professional</th></tr></thead>
+    <tbody>
+<tr class="group"><th colspan="3" scope="colgroup">Recording and your account</th></tr>
+<tr><th scope="row">Recording and sync, on every computer</th><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Past sessions imported from your agents</th><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Hours and earnings in your agent, the MCP server and the API</th><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">The status line</th><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Your work log in the web app</th><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Document previews, marked PREVIEW</th><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Download or delete everything</th><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td></tr>
+<tr class="group"><th colspan="3" scope="colgroup">Professional</th></tr>
+<tr><th scope="row">Timesheets and invoices, each with a proof</th><td><span class="no" aria-label="No">–</span></td><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Emailed to you each billing cycle</th><td><span class="no" aria-label="No">–</span></td><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Documents emailed on demand</th><td><span class="no" aria-label="No">–</span></td><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">The web app's Overview, Analytics and clients</th><td><span class="no" aria-label="No">–</span></td><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Encrypted chat backups</th><td><span class="no" aria-label="No">–</span></td><td><svg class="i" aria-label="Yes" role="img"><use href="#i-check"/></svg></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="mk" id="faq" aria-labelledby="faq-h"><div class="qa">
+  <div><h2 id="faq-h">Questions</h2><p class="small"><a class="tap" href="/docs/account#plans">Plans in the docs</a></p></div>
+  <div class="faq">
+    <details><summary>When am I charged?</summary><p>When you start Professional, then each month, in US dollars. Free needs no card.</p></details>
+    <details><summary>What's the difference between a preview and a document?</summary><p>Free accounts download previews marked PREVIEW, with no number and no proof. Professional makes the real documents, with a proof anyone can check at <a href="/verify">/verify</a>, and emails them to you each billing cycle.</p></details>
+    <details><summary>How do I cancel?</summary><p>Any time, from your <a href="/app#settings/account">account settings</a>. Your plan runs to the end of the period you paid for.</p></details>
+    <details><summary>What stays after Professional ends?</summary><p>Recording, sync, your work log, hours and earnings, the MCP server, the API, export and delete. Documents kept on our server are deleted 90 days after the plan ends; the ones you downloaded are yours.</p></details>
+  </div>
+</div></section>
+</main>
+
+<footer class="site-f"><div class="wrap">
+  <p>Workstub · <a href="https://www.bureaucrat.ca/">Bureaucrat Inc.</a></p>
+  <nav aria-label="Site"><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="https://github.com/bureaucrat-ca/workstub">GitHub</a><a href="https://github.com/bureaucrat-ca/workstub/releases">Releases</a><a href="https://github.com/bureaucrat-ca/workstub/issues">Report a bug</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+</div></footer>
+<script src="/site.js" defer></script>
+<script src="/analytics.js" defer></script>
+</body>
+</html>

@@ -242,3 +242,14 @@ test("typography: Literata for the site's headlines, Aileron for text, Sometype 
   assert.deepEqual(outside, []);
   await p.close();
 });
+
+// Every Bureaucrat product's footer links back to the company, once.
+test("every page's footer credits Bureaucrat Inc. once, as a link to bureaucrat.ca", async () => {
+  const paths = ["/", "/docs", "/docs/sync", "/docs/tasks", "/verify", "/privacy", "/terms", "/contact", "/account"];
+  for (const path of paths) {
+    const html = await (await fetch(server.url + path)).text();
+    const footer = /<footer[\s\S]*?<\/footer>/.exec(html)?.[0] || "";
+    assert.equal((footer.match(/Bureaucrat Inc\./g) || []).length, 1, `${path}: once`);
+    assert.ok(footer.includes('<a href="https://www.bureaucrat.ca/">Bureaucrat Inc.</a>'), `${path}: the link`);
+  }
+});

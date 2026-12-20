@@ -203,7 +203,8 @@ th{font-size:13px;font-weight:600;color:var(--muted)}
 .site-f p{margin:0}
 .site-f nav{display:flex;flex-wrap:wrap;gap:2px 16px}
 .site-f nav a{color:var(--muted);text-decoration:none;padding:6px 0}
-.site-f nav a:hover{color:var(--green);text-decoration:underline}
+.site-f nav a:hover,.site-f p a:hover{color:var(--green);text-decoration:underline}
+.site-f p a{color:inherit;text-decoration:none}
 
 /* Docs, legal, verify, contact and the MCP sign-in page */
 .doc{max-width:760px;padding-top:48px}

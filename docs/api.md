@@ -51,11 +51,9 @@ Limits: 5 codes an hour per address, 20 an hour per IP address, 5 wrong tries pe
 
 | Limit | Value | Error |
 |---|---|---|
-| Requests | 2000 a day per account, shared by /v1 and the MCP server; sync apart, 20,000; the day starts at 00:00 UTC | `429` |
 | Request body | 5 MB | `413` "Too large." |
 | Documents sent by email (`send`) | 50 a day per account | `429` |
 | Account record (settings, clients, edits, manual entries, documents list) | about 350 KB of JSON | `400` "This account's settings are too large." |
-| Encrypted records (uploaded by sync, not /v1) | 1 GB per account | `413` on sync |
 | Kept documents list | newest 500 | |
 
 ## Errors

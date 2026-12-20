@@ -22,8 +22,6 @@ Never sent: folder names, and, unless you turn on chat backups (Professional, of
 transcript is encrypted with your key), code, file contents, prompts or command output. Stored by AWS in Canada
 (ca-central-1). Full policy: [workstub.dev/privacy](https://workstub.dev/privacy).
 
-Limits: 1 GB of records per account; 2,000 requests a day through your agent and the API; sync counts apart (20,000).
-
 ## Record key
 
 - Each computer makes its own at its first sync. It encrypts that computer's full records before

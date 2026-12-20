@@ -14,6 +14,8 @@
   --canvas:#f7f8f5; --surface:#fff; --soft:#eef2ed; --ink:#182b23; --muted:#5b6b62; --line:#dce3dc; --field:#c9d4cb;
   --green:#20583d; --green-2:#16442e; --on-green:#fff; --chart-2:#b7791f; --gold:#f5c542; --neg:#a43a34; --neg-bg:#fff0ee; --pos-bg:#e6f2e8; --warn-bg:#fff8e6; --warn:#6b5314;
   --shadow:0 8px 28px rgba(24,43,35,.07);
+  /* The public pages' page, strong rules, a picked day and work added by hand (ochre, always with words) */
+  --page:#fafaf7; --line-strong:#a9bbae; --tint:#eaf2e9; --selected:#d9e9dc; --manual:#a3661a;
   /* the names older page styles use */
   --bg:var(--surface); --fg:var(--ink); --border:var(--line); --subtle:var(--soft); --mint:var(--pos-bg); --accent:var(--green); --dark:var(--green-2);
   --yellow:var(--gold); --hover:var(--soft); --danger:var(--neg); --ok:var(--green);

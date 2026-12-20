@@ -55,7 +55,7 @@ test("the homepage offers the plugin and sign-in before how it works, and the sa
   const p = await page({ width: 390 });
   await p.goto(server.url + "/");
   const top = (sel) => p.$eval(sel, (e) => e.getBoundingClientRect().top + scrollY);
-  assert.ok(await top("#install") < await top("#demo"), "install comes first on a phone");
+  assert.ok(await top("#install") < await top("#documents"), "install comes first on a phone");
   assert.match(await p.textContent("#install"), /\/plugin install workstub@workstub/);
   assert.match(await p.textContent("#install"), /Sign Workstub in/);
   assert.doesNotMatch(await p.textContent("body"), /curl|install\.sh|trial/i);
@@ -137,57 +137,111 @@ test("every page runs under the site's Content-Security-Policy (site/vercel.json
   await p.close();
 });
 
-test("the homepage leads with its headline, Get started for free, and the app's billable amount over its calendar; then how it works, the work log, documents, pricing, a last call", async () => {
+// The demo month the homepage shows (tools/samples/home-month.mjs writes it and the page's HTML).
+const MONTH = JSON.parse((await import("node:fs")).readFileSync(new URL("../../site/samples/month.json", import.meta.url), "utf8"));
+const money = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const hrs = (n) => n.toFixed(2) + " h";
+const dayOf = (date) => { const l = MONTH.entries.filter((e) => e.date === date); return { list: l, hours: l.reduce((a, e) => a + e.hours, 0), amount: l.reduce((a, e) => a + e.amount, 0) }; };
+
+test("the homepage leads with its headline, one Install button and a work log as wide as the page; then the install, documents, pricing, questions, a last call", async () => {
   const p = await page({ width: 1280 });
   await p.goto(server.url + "/");
-  assert.equal((await p.innerText("h1")).replace(/\s+/g, " ").trim(), "Automatic time tracking, from session to invoice.");
-  assert.match(await p.textContent(".hero .lead"), /records your Claude Code and Codex sessions, organizes your work by client/);
+  assert.equal((await p.innerText("h1")).replace(/\s+/g, " ").trim(), "Track your hours. Know what to bill.");
+  assert.match(await p.textContent(".hero .lead"), /^Automatic time tracking for contractors using Claude Code and Codex\./);
   const main = await p.textContent("main");
   assert.doesNotMatch(main, /all (your|of your) (work|time|hours)|everything you do|workday, automatically/i, "never claims all work is recorded");
   assert.doesNotMatch(main, /coding sessions|coding agent|software developers|work reports?\b/i, "not only for code; no document Workstub doesn't make");
+  assert.doesNotMatch(main, /\b1 GB\b|requests a day|quota|unlimited|no card required/i, "no limits, no fine print");
+  assert.doesNotMatch(main, /\bMIT\b/, "the recorder's licence is on GitHub");
   assert.doesNotMatch(await p.getAttribute("meta[name=description]", "content"), /coding sessions/);
-  assert.ok(await p.getByRole("link", { name: "Get started for free" }).first().isVisible());
-  assert.deepEqual(await p.$$eval(".hero a, .hero p", (es) => es.map((e) => e.className || e.tagName)), ["lead", "btn btn-primary btn-lg"], "no eyebrow; one action, nothing under it");
-  // The picture is the app itself (the Overview's unbilled amount over the Work log's month and a
-  // picked day), sharp on a retina screen, in AVIF and WebP; the copy beside it.
-  const shot = async (q) => p.$eval(q, (i) => ({ src: i.currentSrc, w: i.getBoundingClientRect().width, x: i.getBoundingClientRect().left, natural: i.naturalWidth, alt: i.alt, ok: i.complete && i.naturalWidth > 0 }));
-  await p.waitForFunction(() => [...document.images].filter((i) => i.closest(".hero")).every((i) => i.complete));
-  const hero = await shot(".hero picture img");
-  assert.ok(hero.ok, "loaded");
-  assert.match(hero.src, /\/img\/hero-desktop-\d+\.(avif|webp)$/);
-  assert.ok(hero.w >= 560, `${hero.w}px wide`);
-  assert.ok(hero.x > (await p.$eval(".hero h1", (h) => h.getBoundingClientRect().right)), "beside the copy");
-  assert.match(hero.alt, /^Workstub: \$[\d,]+\.\d\d CAD unbilled[\s\S]*Work log/);
-  for (const t of ["image/avif", "image/webp"]) assert.equal(await p.locator(`.hero picture source[type='${t}']`).count(), 2, t);
+  assert.deepEqual(await p.$$eval(".hero-copy a, .hero-copy p", (es) => es.map((e) => e.className || e.tagName)), ["lead", "btn btn-primary btn-lg"], "no eyebrow; one action, nothing beside it");
+  assert.equal(await p.getAttribute(".hero-copy .btn-primary", "href"), "#install");
+  assert.equal((await p.textContent(".hero-copy .btn-primary")).trim(), "Install free");
+  // Centred over the work log, which takes the page's width.
+  const box = (q) => p.$eval(q, (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, w: r.width, t: r.top, b: r.bottom }; });
+  const h1 = await box("h1"), wl = await box(".wl"), wrap = await box(".hero");
+  assert.ok(Math.abs((h1.l + h1.r) / 2 - 640) < 2, "headline centred");
+  assert.ok(wl.t > h1.b && wl.w >= 1000, `work log under the copy, ${wl.w}px wide`);
+  assert.equal(await p.locator(".hero img, .hero picture").count(), 0, "the work log is the page's own, not a picture");
+  // The month's figures, the app's: unbilled before taxes, billable, recorded, added by hand.
+  const sum = (await p.innerText(".wl-sum")).replace(/\s+/g, " ");
+  for (const f of [money(MONTH.totals.amount), hrs(MONTH.totals.hours), hrs(MONTH.totals.recorded), hrs(MONTH.totals.manual)]) assert.ok(sum.includes(f), `${f} in ${sum}`);
+  assert.match(sum, /Unbilled · before taxes/);
+  assert.match(await p.textContent(".wl-top"), /Work log[\s\S]*November 2026/);
   // The order of the page.
   const order = await p.$$eval("main > section, main > div.band", (es) => es.map((e) => e.id || e.className));
-  assert.deepEqual(order, ["product", "band", "install", "log", "demo", "pricing", "faq", "start"]);
-  assert.deepEqual(await p.$$eval("#install ol.steps > li > h3", (h) => h.map((x) => x.textContent.trim())), ["Record", "Organize", "Review", "Invoice"]);
-  assert.equal((await p.textContent("#demo h2")).trim(), "From work log to invoice.");
-  for (const q of ["#log picture img", "#demo .papers .invoice img", "#demo .papers .sheet img"]) assert.ok(await p.$eval(q, (i) => i.alt.length > 20), q);
-  assert.ok(await p.$("#demo a[href='/verify']"), "the proof, checked at /verify");
+  assert.deepEqual(order, ["product", "band", "install", "documents", "pricing", "faq", "start"]);
+  assert.ok(await p.$("#documents a[href='/verify']"), "the proof, checked at /verify");
+  for (const q of ["#documents .paper.invoice img", "#documents .paper.sheet img"]) assert.ok(await p.$eval(q, (i) => i.alt.length > 20), q);
   assert.equal(await p.getAttribute("#start a.btn-primary", "href"), "#install");
+  assert.equal(await p.locator("#start a").count(), 1, "one last call");
+  // The status line, as the plugin writes it.
+  assert.match(await p.textContent(".statusline-demo"), /^Acme Systems · Today [\d.]+ h · \$[\d,.]+ │ Nov [\d.]+ h · \$[\d,.]+ unbilled$/);
   // Pricing: the same plans and prices, what each gives in a few lines.
   assert.deepEqual(await p.$$eval("#pricing .plan", (ps) => ps.map((x) => x.querySelector(".amount").textContent.replace(/\s+/g, " ").trim())), ["$0", "US$19 / month"]);
   assert.deepEqual(await p.$$eval("#pricing li", (li) => li.map((l) => l.textContent.trim())), ["Recording and sync, on every computer", "Hours and earnings in your agent, the MCP server and the API", "Document previews, marked PREVIEW", "Timesheets and invoices, each with a proof", "Emailed to you each billing cycle", "The web app: Overview, Work log, Analytics"]);
-  // One app preview: a bar with the wordmark and the month, the picture inside the same frame.
-  assert.match(await p.textContent(".hero .app-bar"), /Workstub[\s\S]*November 2026/);
-  assert.ok(await p.$(".hero .app-frame > picture img"));
-  // Each section its own job: no list repeating the hero's points.
-  assert.equal(await p.locator("#log .points").count(), 0);
-  // The invoice whole, its total in view; the timesheet in the same frame.
-  const inv = await p.$eval("#demo .papers .invoice", (a) => ({ cut: a.scrollHeight - a.clientHeight, frame: getComputedStyle(a).borderRadius }));
-  assert.ok(inv.cut <= 1, `invoice cut by ${inv.cut}px`);
-  assert.equal(await p.$eval("#demo .papers .sheet", (a) => getComputedStyle(a).borderRadius), inv.frame);
+  assert.equal(await p.locator("#faq details").count(), 4);
   assert.deepEqual(p.errors, []);
   await p.close();
 });
 
+test("the homepage's work log: a day picked by click or keyboard shows its work; the month stays; a day off says so; work not billable is listed", async () => {
+  const p = await page({ width: 1280 });
+  await p.goto(server.url + "/");
+  const day = async () => (await p.innerText("#wl-day")).replace(/\s+/g, " ");
+  const picked = () => p.$$eval(".wl-d[aria-pressed=true]", (b) => b.map((x) => x.dataset.date));
+  const sum0 = await p.innerText(".wl-sum");
+  // Friday, November 6 to start: a Claude Code session, a Codex one and a review added by hand.
+  assert.deepEqual(await picked(), ["2026-11-06"]);
+  let d = await day(), six = dayOf("2026-11-06");
+  assert.match(d, /^Friday, November 6/);
+  assert.ok(d.includes(money(six.amount)) && d.includes(hrs(six.hours)), d);
+  assert.match(d, /Claude Code[\s\S]*Codex[\s\S]*Added by hand/);
+  // A click.
+  await p.click(".wl-d[data-date='2026-11-10']");
+  const ten = dayOf("2026-11-10");
+  d = await day();
+  assert.match(d, /^Tuesday, November 10/);
+  assert.ok(d.includes(money(ten.amount)) && d.includes(hrs(ten.hours)), d);
+  for (const e of ten.list) assert.ok(d.includes(e.description), e.description);
+  assert.deepEqual(await picked(), ["2026-11-10"]);
+  // The keyboard: one stop in the tab order, arrows move the day.
+  assert.equal(await p.locator(".wl-d[tabindex='0']").count(), 1);
+  await p.focus(".wl-d[data-date='2026-11-10']");
+  await p.keyboard.press("ArrowRight");
+  assert.deepEqual(await picked(), ["2026-11-11"]);
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.date), "2026-11-11");
+  await p.keyboard.press("ArrowDown");
+  assert.deepEqual(await picked(), ["2026-11-18"]);
+  // Sunday the 1st: nothing.
+  await p.click(".wl-d[data-date='2026-11-01']");
+  assert.match(await day(), /Nothing recorded\./);
+  // Saturday the 7th: the contractor's own project, listed, not billable.
+  await p.click(".wl-d[data-date='2026-11-07']");
+  d = await day();
+  assert.match(d, /Personal projects[\s\S]*Not billable/);
+  assert.ok(d.includes("$0.00"), d);
+  assert.equal(await p.innerText(".wl-sum"), sum0, "the month's figures stay");
+  assert.deepEqual(p.errors, []);
+  await p.close();
+});
+
+test("the homepage's work log is in the page itself: readable without scripts", async () => {
+  const { chromium } = await import("playwright");
+  const b = await chromium.launch();
+  try {
+    const p = await (await b.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } })).newPage();
+    await p.goto(server.url + "/");
+    assert.ok((await p.innerText(".wl-sum")).includes(money(MONTH.totals.amount)));
+    assert.match(await p.innerText("#wl-day"), /^Friday, November 6/);
+    assert.equal(await p.locator(".wl-d[data-date]").count(), 30);
+  } finally { await b.close(); }
+});
+
 test("the homepage fits phones and desktops: no sideways scroll, a headline with no word alone on a line, the amount on a phone's first screen", async () => {
-  for (const [width, height] of [[360, 780], [390, 844], [430, 932], [1280, 800], [1440, 900]]) {
+  for (const [width, height] of [[320, 640], [360, 780], [390, 844], [430, 932], [768, 1024], [1280, 800], [1440, 900]]) {
     const p = await page({ width, height });
     await p.goto(server.url + "/");
-    await p.waitForFunction(() => [...document.images].filter((i) => i.closest(".hero")).every((i) => i.complete));
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px: no sideways scroll`);
     const lines = await p.$eval("h1", (h) => {
       const t = h.firstChild, words = [...t.data.matchAll(/\S+/g)], by = new Map();
@@ -195,27 +249,23 @@ test("the homepage fits phones and desktops: no sideways scroll, a headline with
       return [...by.values()].map((l) => l.join(" "));
     });
     assert.ok(lines.every((l) => l.split(" ").length > 1), `${width}px: ${JSON.stringify(lines)}`);
+    // Nothing in the work log is cut off or spills out of its box.
+    const spill = await p.$$eval(".wl .big, .wl .fig, .wl-d .h, .wl-d .n, .wl-list b", (es) => es.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > e.closest(".wl").getBoundingClientRect().right + 0.5).map((e) => e.textContent));
+    assert.deepEqual(spill, [], `${width}px`);
     if (width < 500) {
-      // The amount is near the top of the picture: the frame's bar and the card's first lines.
-      const top = await p.$eval(".hero .app-frame", (f) => f.getBoundingClientRect().top);
-      assert.ok(top + 200 <= height, `${width}x${height}: the preview starts ${Math.round(top)}px down`);
+      const amount = await p.$eval(".wl .big", (e) => e.getBoundingClientRect().bottom);
+      assert.ok(amount <= height, `${width}x${height}: the amount ends ${Math.round(amount)}px down`);
+      assert.ok(await p.$eval(".wl-d[data-date]", (e) => e.getBoundingClientRect().height >= 44), "days a thumb can hit");
     }
     assert.deepEqual(p.errors, []);
     await p.close();
   }
 });
 
-test("on a phone, the homepage shows the app as on a phone, its amount first, under Get started for free, and the invoice large", async () => {
+test("on a phone, the homepage's documents show large, each with its file", async () => {
   const p = await page({ width: 390 });
   await p.goto(server.url + "/");
-  await p.waitForFunction(() => [...document.images].filter((i) => i.closest(".hero")).every((i) => i.complete));
-  const img = await p.$eval(".hero picture img", (i) => ({ src: i.currentSrc, top: i.getBoundingClientRect().top, w: i.getBoundingClientRect().width }));
-  assert.match(img.src, /\/img\/hero-phone-\d+\.(avif|webp)$/);
-  assert.ok(img.top > (await p.$eval(".hero .actions", (a) => a.getBoundingClientRect().bottom)), "under the call to action");
-  assert.ok(img.w >= 300, `${img.w}px wide`);
-  assert.ok(await p.getByRole("link", { name: "Get started for free" }).first().isVisible());
-  assert.ok(img.top < 900 * 1.2, `the picture starts ${img.top}px down`);
-  const inv = await p.$eval(".papers .invoice img", (i) => ({ src: i.getAttribute("src"), w: i.getBoundingClientRect().width }));
+  const inv = await p.$eval("#documents .paper.invoice img", (i) => ({ src: i.getAttribute("src"), w: i.getBoundingClientRect().width }));
   assert.equal(inv.src, "/samples/preview/invoice.webp");
   assert.ok(inv.w >= 300, `invoice ${inv.w}px wide`);
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no sideways scroll");

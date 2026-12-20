@@ -23,7 +23,7 @@ test("nothing loads before a yes; no means nothing, on every page after", async 
   await p.waitForSelector("#ws-consent");
   assert.deepEqual(p.google, []);
   assert.equal(await p.evaluate(() => document.cookie), "");
-  await p.getByRole("button", { name: "No" }).click();
+  await p.getByRole("button", { name: "No", exact: true }).click();
   await p.goto(server.url + "/docs");
   await p.waitForTimeout(300);
   assert.equal(await p.$("#ws-consent"), null);
@@ -116,7 +116,7 @@ test("where it asks: before an answer no switch; after one, the privacy page's s
   await p.goto(server.url + "/privacy");
   await p.waitForSelector("#ws-consent");
   assert.equal(await p.isVisible("[data-consent]"), false, "the bar asks; no switch beside it");
-  await p.getByRole("button", { name: "No" }).click();
+  await p.getByRole("button", { name: "No", exact: true }).click();
   await p.waitForSelector("[data-consent]", { state: "visible" });
   assert.equal(await p.textContent("[data-consent]"), "Analytics: off");
   await p.click("[data-consent]");

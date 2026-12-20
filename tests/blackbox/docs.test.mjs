@@ -88,7 +88,7 @@ test("the analytics question comes on the docs pages too, fits a phone, and No i
   await p.goto(server.url + "/docs/sync");
   await p.waitForSelector("#ws-consent");
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
-  await p.getByRole("button", { name: "No" }).click();
+  await p.getByRole("button", { name: "No", exact: true }).click();
   await p.goto(server.url + "/docs/integrity");
   await p.waitForTimeout(300);
   assert.equal(await p.$("#ws-consent"), null);

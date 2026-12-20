@@ -3,95 +3,171 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Workstub: automatic time tracking, from session to invoice</title>
+<title>Workstub: automatic time tracking for Claude Code and Codex</title>
 <link rel="canonical" href="https://workstub.dev/">
 <meta name="description" content="Workstub records your Claude Code and Codex sessions, organizes your work by client, and makes your timesheets and invoices. An open-source recorder, a free account for your hours and earnings, and Workstub Professional for your documents.">
 <meta property="og:title" content="Workstub">
-<meta property="og:description" content="Automatic time tracking, from session to invoice.">
+<meta property="og:description" content="Track your hours. Know what to bill.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/site.css">
 <style>
-/* Homepage (design kit v2: home.html). Shared pieces (header, buttons, tabs, .cmd, footer) are in site.css. */
-.hero{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);align-items:center;gap:44px;padding-top:48px;padding-bottom:48px}
-.hero h1{font-size:clamp(40px,3.5vw,48px);letter-spacing:-.018em;line-height:1.1;margin:0;text-wrap:balance}
-.hero .lead{max-width:30em;margin:18px 0 0;color:#3a4b42}
-.hero .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-/* The hero's preview: the app's parts in one frame, under a bar with the wordmark and the month */
-.app-frame{border:1px solid var(--line);border-radius:12px;background:var(--canvas);overflow:hidden;box-shadow:0 1px 2px rgba(23,56,43,.05),0 14px 36px rgba(23,56,43,.09)}
-.app-frame img{display:block;width:100%;height:auto}
-.app-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;background:var(--surface);border-bottom:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
-.app-mark{display:flex;align-items:center;gap:7px;color:var(--green);font-weight:700;font-size:14px}
-.app-mark svg{width:18px;height:18px}
-/* The app as it is: a plain frame, no perspective */
-.shot{display:block;border:1px solid var(--line);border-radius:12px;background:var(--canvas);overflow:hidden;box-shadow:0 1px 2px rgba(23,56,43,.05),0 14px 36px rgba(23,56,43,.09)}
-.shot img{display:block;width:100%;height:auto}
-.steps{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px;counter-reset:s}
-.steps>li{counter-increment:s;min-width:0}
-.steps h3{margin:0 0 10px;font-size:17px}
-.steps h3::before{content:"0" counter(s) " · ";color:var(--green)}
-.steps p{margin:0;color:var(--muted)}
-.steps .small{margin:8px 0 0}
-.t.v{background:var(--ink)}
-/* Documents: each whole, in the same frame */
-.papers{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px;align-items:start;margin-top:20px}
-.papers .others{display:grid;gap:12px;min-width:0}
-.doc{display:block;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px}
-.doc img{display:block;width:100%;height:auto;background:#fff;box-shadow:0 4px 16px rgba(23,56,43,.12)}
-/* The invoice down to its payment line: the blank page under it left out */
-.doc.invoice img{aspect-ratio:680/580;object-fit:cover;object-position:top}
-.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
-.start{text-align:center}
-.start .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
-.chip{border:1px solid var(--line);border-radius:7px;display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:52px;background:var(--surface);color:var(--ink);text-decoration:none;min-width:0}
-.chip:hover{border-color:var(--green)}
-.chip b{display:block;font-size:14px}
-.chip small{display:block;color:var(--muted);font-size:12px}
-.t{font:700 10px/20px var(--sans);text-align:center;border-radius:4px;color:#fff;background:var(--green);width:40px;flex:none;letter-spacing:.03em}
-.t.x{background:#2f7a52}
-.band{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;color:var(--muted);font-size:14px}
-.band .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+/* Homepage (design kit "sleek": a centred headline over the work log, the page's own HTML; then
+   the install, documents, pricing, questions). Shared pieces (header, buttons, tabs, .cmd,
+   footer) are in site.css. */
+body{background:var(--page)}
+.mk{padding:48px 0;border-top:1px solid var(--line)}
+.mk h2{font-size:clamp(27px,3vw,36px);letter-spacing:-.015em;line-height:1.15;margin:0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 32px;flex-wrap:wrap;margin:0 0 24px}
+.head p{margin:0;color:var(--muted);max-width:30em}
+/* Hero: centred copy, then the work log as wide as the page */
+.hero{padding:52px 0 0}
+.hero-copy{text-align:center;max-width:760px;margin:0 auto}
+.hero h1{font-size:clamp(34px,4.6vw,58px);letter-spacing:-.022em;line-height:1.08;margin:0;text-wrap:balance}
+.hero .lead{max-width:36em;margin:16px auto 0;color:var(--muted);font-size:18px;line-height:1.5;text-wrap:pretty}
+.hero .btn{margin-top:24px}
+/* The work log: the month's figures, its calendar and a picked day (site/pages/home-month.js) */
+.wl{margin:36px 0 0;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);overflow:hidden;box-shadow:0 10px 30px rgba(24,43,35,.06)}
+.wl-top{display:flex;align-items:center;gap:6px 16px;padding:11px 20px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.wl-top b{color:var(--ink);font-size:14px}
+.wl-top .m{color:var(--green);font-weight:600}
+.wl-top .c{margin-left:auto}
+.fig,.big,.wl-d .h,.wl-facts b{font-family:var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.wl-sum{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;background:var(--tint);border-bottom:1px solid var(--line);padding:18px 22px}
+.wl-sum>div{display:flex;flex-direction:column;justify-content:center;padding:0 20px;border-left:1px solid var(--line-strong);min-width:0}
+.wl-sum>div:first-child{border:0;padding-left:0}
+.wl-sum .lbl{font-size:13px;color:var(--muted)}
+.wl-sum .big{font-size:clamp(30px,3.6vw,46px);line-height:1.15;color:var(--green);white-space:nowrap;letter-spacing:-.04em}
+.wl-sum .big small{font:600 12px/1 var(--sans);letter-spacing:0;margin-left:6px}
+.wl-sum .fig{font-size:clamp(19px,2vw,25px);line-height:1.3;white-space:nowrap}
+.wl-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+.wl-cal{padding:16px 20px 18px;min-width:0}
+.wl-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 10px;font-size:14px}
+.wl-h span{font-size:12px;color:var(--muted)}
+.wl-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.wl-wd{font-size:11px;color:var(--muted);text-align:center;padding:0 0 6px}
+.wl-d{all:unset;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;height:48px;padding:5px 7px;border-radius:4px;border:1px solid transparent;background:var(--page);color:var(--muted);line-height:1;min-width:0;overflow:hidden}
+button.wl-d{cursor:pointer}
+.wl-d.on{background:var(--tint);color:var(--ink)}
+button.wl-d:hover{background:var(--selected)}
+.wl-d[aria-pressed=true]{background:var(--selected);border:2px solid var(--green);padding:4px 6px}
+.wl-d:focus-visible{outline:3px solid #c99a1e;outline-offset:1px}
+.wl-d.out{background:none;color:color-mix(in srgb,var(--muted) 60%,transparent)}
+.wl-d .n{font-size:11px;font-weight:600;display:flex;align-items:center;gap:3px}
+.wl-d .h{font-size:13px;white-space:nowrap}
+.wl-d .u{margin-left:1px}
+.hand{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--manual)}
+.wl-day{border-left:1px solid var(--line);padding:16px 20px 12px;min-width:0}
+.wl-dayhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.wl-dayhead h3{margin:0;font-size:16px}
+.wl-dayhead .amt{color:var(--green);font-size:17px}
+.wl-facts{display:flex;flex-wrap:wrap;gap:2px 14px;margin:4px 0 0;padding:0 0 10px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.wl-facts b{color:var(--ink);font-weight:400}
+.wl-list{list-style:none;margin:0;padding:0}
+.wl-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wl-list li:last-child{border:0}
+.wl-list .w{min-width:0}
+.wl-list small{display:block;font-size:12px;color:var(--muted)}
+.wl-list b{display:block;font-size:14px;font-weight:600;line-height:1.3;margin:1px 0;overflow-wrap:anywhere}
+.wl-list .fig{font-size:13px;white-space:nowrap;flex:none}
+.by-hand{color:var(--manual);font-weight:600}
+.nb{font-family:var(--sans);font-size:12px;color:var(--muted)}
+.wl-none{color:var(--muted);margin:12px 0 0}
+.wl-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;padding:8px 20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.wl-foot .hand{margin-right:5px}
+.band{padding:18px 0 40px;color:var(--muted);font-size:14px}
+.band .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px}
 .band b{color:var(--ink)}
-.mk{padding:48px 0;border-bottom:1px solid var(--line)}
-.mk h2{font-size:30px;letter-spacing:-.012em;margin:0 0 10px}
-.mk .intro{color:var(--muted);margin:0}
-.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
-.plan{border:1px solid var(--line);border-radius:10px;padding:26px;background:var(--surface);display:flex;flex-direction:column}
-.plan.paid{border:2px solid var(--green)}
-.plan h3{margin:0;font-size:18px}
-.plan .amount{font-size:36px;font-weight:700;letter-spacing:-.02em;margin:8px 0 0;line-height:1.1}
-.plan .amount small{font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0}
-.plan .terms{font-size:14px;color:var(--muted);margin:6px 0 16px}
-.plan ul{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:8px;flex:1;align-content:start}
-.plan li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;font-size:15px}
+/* Install: the commands, then the status line and what comes after */
+.setup{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:start}
+.setup .cmd{background:var(--surface)}
+.statusline-demo{margin:0 0 18px}
+.after{list-style:none;margin:0;padding:0;counter-reset:a}
+.after li{counter-increment:a;display:grid;grid-template-columns:28px minmax(0,1fr);padding:10px 0;border-bottom:1px solid var(--line)}
+.after li:last-child{border:0}
+.after li::before{content:counter(a);font:15px/1.5 var(--font-mono);color:var(--green)}
+.after b{display:block;font-size:15px}
+.after p{margin:0;color:var(--muted);font-size:14px}
+/* Documents: both whole, side by side, on a pale band */
+#documents{background:var(--soft)}
+.papers{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px;align-items:stretch}
+.paper{margin:0;display:flex;flex-direction:column;min-width:0}
+.paper>a{flex:1;display:flex;align-items:center;justify-content:center;padding:18px;border:1px solid var(--line);border-radius:6px;background:color-mix(in srgb,var(--soft) 50%,var(--line))}
+.paper img{display:block;width:100%;height:auto;background:#fff;box-shadow:0 4px 16px rgba(23,56,43,.12)}
+.paper.invoice img{max-width:340px}
+.paper figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:8px 0 0;font-size:14px}
+.paper figcaption a{font-weight:600}
+.paper figcaption span{font-size:13px;color:var(--muted)}
+.proof{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 24px;margin:24px 0 0;padding:16px 0 0;border-top:1px solid var(--line-strong)}
+.proof p{margin:0;color:var(--muted)}
+.proof b{color:var(--ink)}
+.proof a{font-weight:600;white-space:nowrap}
+/* Pricing: two plans side by side, one rule between them */
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong)}
+.plan{padding:22px 32px 26px 0;display:flex;flex-direction:column}
+.plan+.plan{border-left:1px solid var(--line);padding:22px 0 26px 32px}
+.plan h3{margin:0;font-size:17px;color:var(--green)}
+.plan .amount{font:400 42px/1.15 var(--font-mono);letter-spacing:-.05em;margin:8px 0 0}
+.plan .amount small{font-size:14px;color:var(--muted);letter-spacing:0}
+.plan .terms{font-size:14px;color:var(--muted);margin:4px 0 14px}
+.plan ul{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:7px;flex:1;align-content:start}
+.plan li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;font-size:15px}
 .plan li .i{color:var(--green);margin-top:3px}
 .plan .btn{align-self:flex-start}
-.faq{max-width:780px;margin-top:12px}
+/* Questions */
+.qa{display:grid;grid-template-columns:minmax(0,.42fr) minmax(0,1fr);gap:24px 40px}
+.qa .small{margin:10px 0 0}
 .faq details{border-bottom:1px solid var(--line)}
+.faq details:first-child{border-top:1px solid var(--line)}
 .faq summary{cursor:pointer;padding:14px 0;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"+";color:var(--green);font-size:22px;line-height:1;font-weight:400}
 .faq details[open] summary::after{content:"\2212"}
 .faq details p{margin:0 0 16px;color:var(--muted);max-width:68ch}
-.faq .also{margin:16px 0 0}
+.start .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px 32px}
+.site-f{margin-top:0}
 @media (max-width:960px){
-  .hero{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:36px;padding-bottom:32px}
-  .hero h1{font-size:42px}
-  .steps,.plans,.papers{grid-template-columns:minmax(0,1fr)}
-  .doc{padding:10px}
+  .setup{grid-template-columns:minmax(0,1fr);gap:28px}
+  .wl-body{grid-template-columns:minmax(0,1fr)}
+  .wl-day{border-left:0;border-top:1px solid var(--line)}
+  .wl-sum{padding:16px;grid-template-columns:1.5fr 1fr 1fr 1fr}
+  .wl-sum>div{padding:0 12px}
+  .wl-cal,.wl-day{padding-inline:14px}
+  .wl-d{padding:4px 5px}
+  .wl-d[aria-pressed=true]{padding:3px 4px}
 }
-@media (max-width:640px){
-  .hero h1{font-size:34px}
-  .hero{padding-top:22px;padding-bottom:28px;gap:22px}
-  .hero .lead{margin-top:12px}
-  .hero .actions{margin-top:18px;gap:4px 10px;align-items:center}
-  .hero .actions .btn-primary{flex:1 1 100%}
-  .app-frame{border-radius:10px;margin-inline:-6px}
-      .mk{padding:32px 0}
-  .mk h2{font-size:25px}
-  .plan{padding:20px}
+@media (max-width:760px){
+  .hero{padding-top:28px}
+  .hero .lead{font-size:16px;margin-top:12px}
+  .hero .btn{margin-top:18px;width:100%}
+  .wl{margin-top:24px;border-radius:6px;margin-inline:calc(var(--pad) * -.5)}
+  .wl-top{padding:9px 12px}
+  .wl-sum{grid-template-columns:repeat(3,minmax(0,1fr));padding:12px;gap:8px 0}
+  .wl-sum>div:first-child{grid-column:1/-1;padding:0 0 4px}
+  .wl-sum>div:not(:first-child){border-left:0;border-top:1px solid var(--line);padding:6px 6px 0 0}
+  .wl-sum .big{font-size:clamp(28px,9vw,40px)}
+  .wl-sum .fig{font-size:15px}
+  .wl-sum .lbl{font-size:12px}
+  .wl-body{grid-template-columns:minmax(0,1fr)}
+  .wl-cal{padding:12px 8px}
+  .wl-day{border-left:0;border-top:1px solid var(--line);padding:12px}
+  .wl-grid{gap:2px}
+  .wl-d{height:46px;padding:4px 3px}
+  .wl-d[aria-pressed=true]{padding:3px 2px}
+  .wl-d .h{font-size:12px}
+  .wl-foot{padding:8px 12px}
+  .mk{padding:36px 0}
+  .papers,.plans,.qa{grid-template-columns:minmax(0,1fr)}
+  .paper>a{padding:10px}
+  .plan,.plan+.plan{padding:20px 0 24px;border-left:0}
+  .plan+.plan{border-top:1px solid var(--line)}
+  .plan .btn,.start .btn{width:100%}
+}
+@media (max-width:400px){
+  .wl-d .u{display:none}
+  .wl-d .h{font-size:11.5px;letter-spacing:-.04em}
+  .wl-wd{font-size:10px}
 }
 </style>
-</head>
 </head>
 <body>
 <!-- Icons: Lucide (https://lucide.dev), ISC License, Copyright (c) 2026 Lucide Icons and Contributors.
@@ -114,36 +190,44 @@
 </div></header>
 
 <main id="main">
-<section class="wrap hero" id="product" aria-labelledby="hero-h">
-  <div>
-    <h1 id="hero-h">Automatic time tracking, from session to invoice.</h1>
-    <p class="lead">Workstub records your Claude Code and Codex sessions, organizes your work by client, and makes professional timesheets and invoices.</p>
-    <div class="actions">
-      <a class="btn btn-primary btn-lg" href="#install">Get started for free</a>
-    </div>
+<section class="hero" id="product" aria-labelledby="hero-h"><div class="wrap">
+  <div class="hero-copy">
+    <h1 id="hero-h">Track your hours. Know what to bill.</h1>
+    <p class="lead">Automatic time tracking for contractors using Claude Code and Codex. From session history to client-ready timesheets and invoices.</p>
+    <a class="btn btn-primary btn-lg" href="#install">Install free</a>
   </div>
-  <div class="app-frame">
-    <div class="app-bar" aria-hidden="true"><span class="app-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#20583d"/><path d="M10 13 Q10 9 14 9 H43 L54 20 V53 L50.33 56.6 L46.67 53 L43.00 56.6 L39.33 53 L35.67 56.6 L32.00 53 L28.33 56.6 L24.67 53 L21.00 56.6 L17.33 53 L13.67 56.6 L10.00 53 Z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><rect x="14" y="13" width="36" height="22" rx="3" fill="#20583d"/><path d="M21.5 18.5 L25.8 29.5 L32 21.8 L38.2 29.5 L42.5 18.5" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M43 9 L54 20 H46.5 Q43 20 43 16.5 Z" fill="#f5c542" stroke="#f5c542" stroke-width="1.2" stroke-linejoin="round"/><rect x="15" y="39.5" width="34" height="3.4" rx="1.7" fill="#20583d"/><rect x="15" y="45.5" width="20" height="3.4" rx="1.7" fill="#20583d"/></svg>Workstub</span><span>November 2026</span></div>
-    <picture>
-      <source media="(max-width:640px)" type="image/avif" srcset="/img/hero-phone-600.avif 600w, /img/hero-phone-764.avif 764w" sizes="min(390px, 100vw - 40px)" width="764" height="1696">
-      <source media="(max-width:640px)" type="image/webp" srcset="/img/hero-phone-600.webp 600w, /img/hero-phone-764.webp 764w" sizes="min(390px, 100vw - 40px)" width="764" height="1696">
-      <source type="image/avif" srcset="/img/hero-desktop-1000.avif 1000w, /img/hero-desktop-1500.avif 1500w, /img/hero-desktop-1656.avif 1656w" sizes="(max-width:960px) calc(100vw - 48px), 700px">
-      <source type="image/webp" srcset="/img/hero-desktop-1000.webp 1000w, /img/hero-desktop-1500.webp 1500w, /img/hero-desktop-1656.webp 1656w" sizes="(max-width:960px) calc(100vw - 48px), 700px">
-      <img src="/img/hero-desktop-1000.webp" width="1656" height="1860" fetchpriority="high" alt="Workstub: $17,975.00 CAD unbilled before taxes in November, 119.50 h billable, 109.40 h recorded and 13.75 h added by hand; under it, the Work log's calendar of the month with the hours of each day, and Friday, November 6 picked: a Claude Code session for Acme Systems, a Codex session for Globex Partners, and a client architecture review added by hand.">
-    </picture>
+  <div class="wl" role="group" aria-label="An example work log: November 2026">
+    <div class="wl-top"><b>Work log</b><span>Example</span><span class="m">November 2026</span><span class="c">CAD</span></div>
+<!-- month -->
+<div class="wl-sum">
+  <div class="wl-amount"><span class="lbl">Unbilled · before taxes</span><span class="big">$17,975.00<small>CAD</small></span></div>
+  <div><span class="lbl">Billable</span><span class="fig">119.50 h</span></div>
+  <div><span class="lbl">Recorded</span><span class="fig">109.82 h</span></div>
+  <div><span class="lbl">Added by hand</span><span class="fig">13.75 h</span></div>
+</div>
+<div class="wl-body">
+<div class="wl-cal"><p class="wl-h"><b>November 2026</b><span>Hours billable each day</span></p>
+<div class="wl-grid"><span class="wl-wd" aria-hidden="true">Mon</span><span class="wl-wd" aria-hidden="true">Tue</span><span class="wl-wd" aria-hidden="true">Wed</span><span class="wl-wd" aria-hidden="true">Thu</span><span class="wl-wd" aria-hidden="true">Fri</span><span class="wl-wd" aria-hidden="true">Sat</span><span class="wl-wd" aria-hidden="true">Sun</span><span class="wl-d out" aria-hidden="true"><span class="n">26</span></span><span class="wl-d out" aria-hidden="true"><span class="n">27</span></span><span class="wl-d out" aria-hidden="true"><span class="n">28</span></span><span class="wl-d out" aria-hidden="true"><span class="n">29</span></span><span class="wl-d out" aria-hidden="true"><span class="n">30</span></span><span class="wl-d out" aria-hidden="true"><span class="n">31</span></span><button type="button" class="wl-d" data-date="2026-11-01" aria-pressed="false" aria-label="Sunday, November 1: nothing billable"><span class="n">1</span><span class="h">–</span></button><button type="button" class="wl-d on" data-date="2026-11-02" aria-pressed="false" aria-label="Monday, November 2: 6.75 h billable, some added by hand"><span class="n">2<i class="hand"></i></span><span class="h">6.75<span class="u">h</span></span></button><button type="button" class="wl-d on" data-date="2026-11-03" aria-pressed="false" aria-label="Tuesday, November 3: 6.00 h billable"><span class="n">3</span><span class="h">6<span class="u">h</span></span></button><button type="button" class="wl-d on" data-date="2026-11-04" aria-pressed="false" aria-label="Wednesday, November 4: 7.00 h billable, some added by hand"><span class="n">4<i class="hand"></i></span><span class="h">7<span class="u">h</span></span></button><button type="button" class="wl-d on" data-date="2026-11-05" aria-pressed="false" aria-label="Thursday, November 5: 5.25 h billable"><span class="n">5</span><span class="h">5.25<span class="u">h</span></span></button><button type="button" class="wl-d on" data-date="2026-11-06" aria-pressed="true" aria-label="Friday, November 6: 4.50 h billable, some added by hand"><span class="n">6<i class="hand"></i></span><span class="h">4.5<span class="u">h</span></span></button><button type="button" class="wl-d" data-date="2026-11-07" aria-pressed="false" aria-label="Saturday, November 7: nothing billable"><span class="n">7</span><span class="h">–</span></button><button type="button" class="wl-d" data-date="2026-11-08" aria-pressed="false" aria-label="Sunday, November 8: nothing billable"><span class="n">8</span><span class="h">–</span></button><button type="button" class="wl-d on" data-date="2026-11-09" aria-pressed="false" aria-label="Monday, November 9: 6.50 h billable, some added by hand"><span class="n">9<i class="hand"></i></span><span class="h">6.5<span class="u">h</span></span></button><button type="button" class="wl-d on" data-date="2026-11-10" aria-pressed="false" aria-label="Tuesday, November 10: 6.25 h billable"><span class="n">10</span><span class="h">6.25<span class="u">h</span></span></button><button type="button" class="wl-d on" data-date="2026-11-11" aria-pressed="false" aria-label="Wednesday, November 11: 6.75 h billable, some added by hand"><span class="n">11<i class="hand"></i></span><span class="h">6.75<span class="u">h</span></span></button><button type="button" class="wl-d on" data-date="2026-11-12" aria-pressed="false" aria-label="Thursday, November 12: 7.25 h billable, some added by hand"><span class="n">12<i class="hand"></i></span><span class="h">7.25<span class="u">h</span></span></button><button type="button" class="wl-d on" data-date="2026-11-13" aria-pressed="false" aria-label="Friday, November 13: 5.50 h billable"><span class="n">13</span><span class="h">5.5<span class="u">h</span></span></button><button type="button" class="wl-d" data-date="2026-11-14" aria-pressed="false" aria-label="Saturday, November 14: nothing billable"><span class="n">14</span><span class="h">–</span></button><button type="button" class="wl-d" data-date="2026-11-15" aria-pressed="false" aria-label="Sunday, November 15: nothing billable"><span class="n">15</span><span class="h">–</span></button><button type="button" class="wl-d on" data-date="2026-11-16" aria-pressed="false" aria-label="Monday, November 16: 5.25 h billable, some added by hand"><span class="n">16<i class="hand"></i></span><span class="h">5.25<span class="u">h</span></span></button><button type="button" class="wl-d on" data-date="2026-11-17" aria-pressed="false" aria-label="Tuesday, November 17: 5.75 h billable"><span class="n">17</span><span class="h">5.75<span class="u">h</span></span></button><button type="button" class="wl-d on" data-date="2026-11-18" aria-pressed="false" aria-label="Wednesday, November 18: 7.25 h billable, some added by hand"><span class="n">18<i class="hand"></i></span><span class="h">7.25<span class="u">h</span></span></button><button type="button" class="wl-d on" data-date="2026-11-19" aria-pressed="false" aria-label="Thursday, November 19: 4.75 h billable"><span class="n">19</span><span class="h">4.75<span class="u">h</span></span></button><button type="button" class="wl-d on" data-date="2026-11-20" aria-pressed="false" aria-label="Friday, November 20: 6.75 h billable, some added by hand"><span class="n">20<i class="hand"></i></span><span class="h">6.75<span class="u">h</span></span></button><button type="button" class="wl-d" data-date="2026-11-21" aria-pressed="false" aria-label="Saturday, November 21: nothing billable"><span class="n">21</span><span class="h">–</span></button><button type="button" class="wl-d" data-date="2026-11-22" aria-pressed="false" aria-label="Sunday, November 22: nothing billable"><span class="n">22</span><span class="h">–</span></button><button type="button" class="wl-d on" data-date="2026-11-23" aria-pressed="false" aria-label="Monday, November 23: 7.00 h billable, some added by hand"><span class="n">23<i class="hand"></i></span><span class="h">7<span class="u">h</span></span></button><button type="button" class="wl-d on" data-date="2026-11-24" aria-pressed="false" aria-label="Tuesday, November 24: 5.25 h billable"><span class="n">24</span><span class="h">5.25<span class="u">h</span></span></button><button type="button" class="wl-d on" data-date="2026-11-25" aria-pressed="false" aria-label="Wednesday, November 25: 5.25 h billable, some added by hand"><span class="n">25<i class="hand"></i></span><span class="h">5.25<span class="u">h</span></span></button><button type="button" class="wl-d on" data-date="2026-11-26" aria-pressed="false" aria-label="Thursday, November 26: 5.50 h billable"><span class="n">26</span><span class="h">5.5<span class="u">h</span></span></button><button type="button" class="wl-d on" data-date="2026-11-27" aria-pressed="false" aria-label="Friday, November 27: 5.00 h billable, some added by hand"><span class="n">27<i class="hand"></i></span><span class="h">5<span class="u">h</span></span></button><button type="button" class="wl-d" data-date="2026-11-28" aria-pressed="false" aria-label="Saturday, November 28: nothing billable"><span class="n">28</span><span class="h">–</span></button><button type="button" class="wl-d" data-date="2026-11-29" aria-pressed="false" aria-label="Sunday, November 29: nothing billable"><span class="n">29</span><span class="h">–</span></button><button type="button" class="wl-d" data-date="2026-11-30" aria-pressed="false" aria-label="Monday, November 30: nothing billable"><span class="n">30</span><span class="h">–</span></button><span class="wl-d out" aria-hidden="true"><span class="n">1</span></span><span class="wl-d out" aria-hidden="true"><span class="n">2</span></span><span class="wl-d out" aria-hidden="true"><span class="n">3</span></span><span class="wl-d out" aria-hidden="true"><span class="n">4</span></span><span class="wl-d out" aria-hidden="true"><span class="n">5</span></span><span class="wl-d out" aria-hidden="true"><span class="n">6</span></span></div></div>
+<div class="wl-day" id="wl-day" aria-live="polite">
+<div class="wl-dayhead"><h3>Friday, November 6</h3><span class="fig amt">$680.00</span></div>
+<p class="wl-facts"><span>Billable <b>4.50 h</b></span><span>Recorded <b>3.00 h</b></span><span>Added by hand <b>1.50 h</b></span></p>
+<ul class="wl-list"><li><span class="w"><small>09:00 – 11:00 · Claude Code</small><b>Automated a reporting workflow for monthly usage</b><small>Acme Systems</small></span><span class="fig">2.00 h</span></li><li><span class="w"><small>11:15 – 12:15 · Codex</small><b>Built the cost model export</b><small>Globex Partners</small></span><span class="fig">1.00 h</span></li><li><span class="w"><small><span class="by-hand">Added by hand</span></small><b>Client architecture review</b><small>Northwind Labs</small></span><span class="fig">1.50 h</span></li></ul>
+</div>
+</div>
+<script type="application/json" id="wl-data">{"month":"2026-11","currency":"CAD","totals":{"amount":17975,"hours":119.5,"recorded":109.82,"manual":13.75},"entries":[{"date":"2026-11-02","agent":"claude-code","start":"08:45","end":"11:15","recorded":2.5,"description":"Analyzed customer requirements for the self-serve portal","client":"Acme Systems","hours":2.5,"amount":400},{"date":"2026-11-02","agent":"claude-code","start":"13:00","end":"15:00","recorded":2,"description":"Implemented authentication middleware","client":"Acme Systems","hours":2,"amount":320},{"date":"2026-11-02","agent":"codex","start":"15:30","end":"16:45","recorded":1.25,"description":"Researched integration alternatives for the CRM sync","client":"Globex Partners","hours":1.25,"amount":187.5},{"date":"2026-11-02","manual":true,"description":"Weekly project planning","client":"Acme Systems","hours":1,"amount":160},{"date":"2026-11-03","agent":"claude-code","start":"09:00","end":"11:45","recorded":2.75,"description":"Refactored the payment integration","client":"Northwind Labs","hours":2.75,"amount":385},{"date":"2026-11-03","agent":"claude-code","start":"13:15","end":"15:00","recorded":1.75,"description":"Added retries to the payment webhook handler","client":"Northwind Labs","hours":1.75,"amount":245},{"date":"2026-11-03","agent":"claude-code","start":"15:30","end":"17:00","recorded":1.5,"description":"Prepared a financial analysis of the licensing options","client":"Globex Partners","hours":1.5,"amount":225},{"date":"2026-11-04","agent":"claude-code","start":"08:30","end":"10:30","recorded":2,"description":"Prepared a technical proposal for the data platform","client":"Globex Partners","hours":2,"amount":300},{"date":"2026-11-04","agent":"codex","start":"10:45","end":"12:20","recorded":1.58,"description":"Added refresh-token rotation to the authentication middleware","client":"Acme Systems","hours":1.58,"amount":252.8},{"date":"2026-11-04","agent":"claude-code","start":"13:30","end":"15:50","recorded":2.33,"description":"Investigated intermittent API timeouts","client":"Acme Systems","hours":2.42,"amount":387.2},{"date":"2026-11-04","manual":true,"description":"Client consultation","client":"Globex Partners","hours":1,"amount":150},{"date":"2026-11-05","agent":"claude-code","start":"09:15","end":"11:45","recorded":2.5,"description":"Added integration tests for webhook delivery","client":"Northwind Labs","hours":2.5,"amount":350},{"date":"2026-11-05","agent":"claude-code","start":"13:00","end":"14:30","recorded":1.5,"description":"Reviewed project documentation for the billing service","client":"Northwind Labs","hours":1.5,"amount":210},{"date":"2026-11-05","agent":"claude-code","start":"15:00","end":"16:15","recorded":1.25,"description":"Raised the connection pool limit and added timeout metrics","client":"Acme Systems","hours":1.25,"amount":200},{"date":"2026-11-06","agent":"claude-code","start":"09:00","end":"11:00","recorded":2,"description":"Automated a reporting workflow for monthly usage","client":"Acme Systems","hours":2,"amount":320},{"date":"2026-11-06","agent":"codex","start":"11:15","end":"12:15","recorded":1,"description":"Built the cost model export","client":"Globex Partners","hours":1,"amount":150},{"date":"2026-11-06","manual":true,"description":"Client architecture review","client":"Northwind Labs","hours":1.5,"amount":210},{"date":"2026-11-07","agent":"claude-code","start":"10:15","end":"11:30","recorded":1.25,"description":"Upgraded the static site generator","client":"Personal projects","hours":0,"amount":0},{"date":"2026-11-09","agent":"claude-code","start":"09:00","end":"11:10","recorded":2.17,"description":"Implemented customer export functionality","client":"Acme Systems","hours":2.25,"amount":360},{"date":"2026-11-09","agent":"claude-code","start":"13:00","end":"14:30","recorded":1.5,"description":"Added streaming to the customer export","client":"Acme Systems","hours":1.5,"amount":240},{"date":"2026-11-09","agent":"claude-code","start":"15:00","end":"16:45","recorded":1.75,"description":"Reviewed project documentation for the analytics rollout","client":"Globex Partners","hours":1.75,"amount":262.5},{"date":"2026-11-09","manual":true,"description":"Weekly project planning","client":"Acme Systems","hours":1,"amount":160},{"date":"2026-11-10","agent":"claude-code","start":"08:50","end":"11:50","recorded":3,"description":"Reviewed the database migration strategy","client":"Northwind Labs","hours":3,"amount":420},{"date":"2026-11-10","agent":"claude-code","start":"13:00","end":"15:00","recorded":2,"description":"Wrote the migration for split billing addresses","client":"Northwind Labs","hours":2,"amount":280},{"date":"2026-11-10","agent":"codex","start":"15:30","end":"16:40","recorded":1.17,"description":"Researched data warehouse pricing","client":"Globex Partners","hours":1.25,"amount":187.5},{"date":"2026-11-11","agent":"claude-code","start":"09:00","end":"11:30","recorded":2.5,"description":"Prepared a financial analysis of support costs","client":"Globex Partners","hours":2.5,"amount":375},{"date":"2026-11-11","agent":"claude-code","start":"13:00","end":"14:40","recorded":1.67,"description":"Fixed time zones in the export file names","client":"Acme Systems","hours":1.75,"amount":280},{"date":"2026-11-11","agent":"codex","start":"15:00","end":"16:30","recorded":1.5,"description":"Ran the billing-address migration on staging","client":"Northwind Labs","hours":1.5,"amount":210},{"date":"2026-11-11","manual":true,"description":"Client consultation","client":"Globex Partners","hours":1,"amount":150},{"date":"2026-11-12","agent":"claude-code","start":"08:30","end":"11:10","recorded":2.67,"description":"Implemented role-based access to reports","client":"Acme Systems","hours":2.75,"amount":440},{"date":"2026-11-12","agent":"claude-code","start":"13:30","end":"15:30","recorded":2,"description":"Added integration tests for refunds","client":"Northwind Labs","hours":2,"amount":280},{"date":"2026-11-12","agent":"codex","start":"15:45","end":"17:25","recorded":1.67,"description":"Researched reporting tool alternatives","client":"Globex Partners","hours":1.75,"amount":262.5},{"date":"2026-11-12","manual":true,"description":"Call about the payment provider migration","client":"Northwind Labs","hours":0.75,"amount":105},{"date":"2026-11-13","agent":"claude-code","start":"09:10","end":"10:25","recorded":1.25,"description":"Documented the export endpoint","client":"Acme Systems","hours":1.25,"amount":200},{"date":"2026-11-13","agent":"claude-code","start":"10:45","end":"13:05","recorded":2.33,"description":"Prepared a technical proposal for the reporting dashboard","client":"Globex Partners","hours":2.25,"amount":337.5},{"date":"2026-11-13","agent":"claude-code","start":"14:00","end":"16:00","recorded":2,"description":"Added webhook signature checks","client":"Northwind Labs","hours":2,"amount":280},{"date":"2026-11-14","agent":"claude-code","start":"20:30","end":"22:05","recorded":1.58,"description":"Rewrote the photo backup script","client":"Personal projects","hours":0,"amount":0},{"date":"2026-11-16","agent":"claude-code","start":"09:00","end":"11:20","recorded":2.33,"description":"Analyzed customer requirements for audit logging","client":"Acme Systems","hours":2.25,"amount":360},{"date":"2026-11-16","agent":"claude-code","start":"13:00","end":"15:00","recorded":2,"description":"Automated a reporting workflow for the finance team","client":"Globex Partners","hours":2,"amount":300},{"date":"2026-11-16","agent":"claude-code","start":"16:30","end":"17:05","recorded":0.58,"description":"Tried a new test runner","client":null,"hours":0,"amount":0},{"date":"2026-11-16","manual":true,"description":"Weekly project planning","client":"Acme Systems","hours":1,"amount":160},{"date":"2026-11-17","agent":"codex","start":"09:10","end":"12:10","recorded":3,"description":"Moved invoices to the new payment provider","client":"Northwind Labs","hours":3,"amount":420},{"date":"2026-11-17","agent":"claude-code","start":"13:30","end":"15:00","recorded":1.5,"description":"Fixed duplicate webhook deliveries","client":"Northwind Labs","hours":1.5,"amount":210},{"date":"2026-11-17","agent":"claude-code","start":"15:15","end":"16:35","recorded":1.33,"description":"Reviewed the export pull request","client":"Acme Systems","hours":1.25,"amount":200},{"date":"2026-11-18","agent":"claude-code","start":"08:45","end":"10:35","recorded":1.83,"description":"Investigated slow report queries","client":"Acme Systems","hours":1.83,"amount":292.8},{"date":"2026-11-18","agent":"claude-code","start":"13:00","end":"15:20","recorded":2.33,"description":"Added indexes and paginated the reports API","client":"Acme Systems","hours":2.42,"amount":387.2},{"date":"2026-11-18","agent":"codex","start":"15:30","end":"17:00","recorded":1.5,"description":"Prepared a financial analysis of hosting costs","client":"Globex Partners","hours":1.5,"amount":225},{"date":"2026-11-18","manual":true,"description":"Client consultation","client":"Globex Partners","hours":1.5,"amount":225},{"date":"2026-11-19","agent":"claude-code","start":"09:00","end":"11:45","recorded":2.75,"description":"Researched integration alternatives for the billing system","client":"Globex Partners","hours":2.75,"amount":412.5},{"date":"2026-11-19","agent":"codex","start":"13:15","end":"15:15","recorded":2,"description":"Built the payment reconciliation report","client":"Northwind Labs","hours":2,"amount":280},{"date":"2026-11-20","agent":"claude-code","start":"10:00","end":"11:10","recorded":1.17,"description":"Upgraded the API framework","client":"Acme Systems","hours":1.25,"amount":200},{"date":"2026-11-20","agent":"claude-code","start":"11:30","end":"13:00","recorded":1.5,"description":"Reviewed project documentation for the API partners","client":"Northwind Labs","hours":1.5,"amount":210},{"date":"2026-11-20","agent":"claude-code","start":"13:30","end":"15:30","recorded":2,"description":"Revised the data platform proposal","client":"Globex Partners","hours":2,"amount":300},{"date":"2026-11-20","manual":true,"description":"Client architecture review","client":"Northwind Labs","hours":2,"amount":280},{"date":"2026-11-23","agent":"claude-code","start":"09:00","end":"11:30","recorded":2.5,"description":"Built the refund report","client":"Northwind Labs","hours":2.5,"amount":350},{"date":"2026-11-23","agent":"claude-code","start":"13:00","end":"15:00","recorded":2,"description":"Fixed the failing nightly export","client":"Acme Systems","hours":2,"amount":320},{"date":"2026-11-23","agent":"codex","start":"15:15","end":"16:45","recorded":1.5,"description":"Prepared a financial analysis of the migration budget","client":"Globex Partners","hours":1.5,"amount":225},{"date":"2026-11-23","manual":true,"description":"Weekly project planning","client":"Acme Systems","hours":1,"amount":160},{"date":"2026-11-24","agent":"codex","start":"09:15","end":"11:35","recorded":2.33,"description":"Implemented audit logging for admin actions","client":"Acme Systems","hours":2.42,"amount":387.2},{"date":"2026-11-24","agent":"claude-code","start":"13:40","end":"15:30","recorded":1.83,"description":"Added audit log search","client":"Acme Systems","hours":1.83,"amount":292.8},{"date":"2026-11-24","agent":"claude-code","start":"15:45","end":"16:45","recorded":1,"description":"Revised the reporting dashboard proposal","client":"Globex Partners","hours":1,"amount":150},{"date":"2026-11-25","agent":"claude-code","start":"08:40","end":"11:25","recorded":2.75,"description":"Automated a reporting workflow for payment disputes","client":"Northwind Labs","hours":2.75,"amount":385},{"date":"2026-11-25","agent":"claude-code","start":"13:00","end":"14:30","recorded":1.5,"description":"Added alerts for failed exports","client":"Acme Systems","hours":1.5,"amount":240},{"date":"2026-11-25","manual":true,"description":"Client consultation","client":"Globex Partners","hours":1,"amount":150},{"date":"2026-11-26","agent":"claude-code","start":"09:00","end":"11:00","recorded":2,"description":"Prepared a technical proposal for the CRM integration","client":"Globex Partners","hours":2,"amount":300},{"date":"2026-11-26","agent":"claude-code","start":"11:15","end":"13:00","recorded":1.75,"description":"Reviewed project documentation for the release","client":"Northwind Labs","hours":1.75,"amount":245},{"date":"2026-11-26","agent":"codex","start":"14:00","end":"15:40","recorded":1.67,"description":"Implemented password reset with signed links","client":"Acme Systems","hours":1.75,"amount":280},{"date":"2026-11-27","agent":"claude-code","start":"09:30","end":"11:00","recorded":1.5,"description":"Prepared the release notes for the customer portal","client":"Acme Systems","hours":1.5,"amount":240},{"date":"2026-11-27","agent":"claude-code","start":"11:15","end":"12:15","recorded":1,"description":"Fixed rounding in the refund report","client":"Northwind Labs","hours":1,"amount":140},{"date":"2026-11-27","agent":"claude-code","start":"13:00","end":"14:30","recorded":1.5,"description":"Prepared the quarterly cost summary","client":"Globex Partners","hours":1.5,"amount":225},{"date":"2026-11-27","manual":true,"description":"Sprint review","client":"Northwind Labs","hours":1,"amount":140},{"date":"2026-11-28","agent":"claude-code","start":"10:00","end":"11:00","recorded":1,"description":"Automated the photo library backups","client":"Personal projects","hours":0,"amount":0}]}</script>
+<!-- /month -->
+    <div class="wl-foot"><span><i class="hand"></i>Added by hand</span><span>Example data: three clients at $140, $150 and $160 an hour</span></div>
   </div>
-</section>
+</div></section>
 
 <div class="band" id="band"><div class="wrap">
-  <span><b>Claude Code + Codex</b></span><span>macOS · Linux · Windows</span><span>MIT-licensed recorder</span><a class="tap" href="/verify">Verify a document</a>
+  <span><b>Claude Code + Codex</b></span><span>macOS · Linux · Windows</span><a class="tap" href="/docs/recording">How recording works</a>
 </div></div>
 
 <section class="mk" id="install" aria-labelledby="install-h"><div class="wrap">
-  <h2 id="install-h">How it works</h2>
-  <ol class="steps">
-    <li>
-      <h3>Record</h3>
-      <p>Install in Claude Code or Codex, then sign in with your agent.</p>
+  <div class="head"><h2 id="install-h">Install once. Keep working.</h2><p>Ask your agent for your hours and earnings any time.</p></div>
+  <div class="setup">
+    <div>
       <div class="tabs" role="tablist" aria-label="Agent">
         <button type="button" role="tab" id="tab-claude" aria-controls="in-claude" aria-selected="true">Claude Code</button>
         <button type="button" role="tab" id="tab-codex" aria-controls="in-codex" aria-selected="false">Codex</button>
@@ -159,50 +243,35 @@
       </div>
       <div class="cmd"><code>Sign Workstub in on this computer.</code><button class="copy" type="button" aria-label="Copy" data-copy="install"><svg class="i cp" aria-hidden="true"><use href="#i-copy"/></svg><svg class="i ok" aria-hidden="true"><use href="#i-check"/></svg><span class="lbl" aria-hidden="true">Copied</span></button></div>
       <p class="small muted">Google or an emailed code. <a href="/docs/install">Install guide</a></p>
-    </li>
-    <li>
-      <h3>Organize</h3>
-      <p>Each folder belongs to a client. Sessions from before: <code>Import my past sessions into Workstub.</code></p>
-    </li>
-    <li>
-      <h3>Review</h3>
-      <p>In the web app, or ask your agent.</p>
-    </li>
-    <li>
-      <h3>Invoice</h3>
-      <p>Each billing cycle, emailed to you.</p>
-    </li>
-  </ol>
-</div></section>
-
-<section class="mk" id="log" aria-labelledby="log-h"><div class="wrap">
-  <h2 id="log-h">Your work, day by day.</h2>
-  <div class="shot">
-    <picture>
-      <source type="image/avif" srcset="/img/overview-week-1200.avif 1200w, /img/overview-week-2030.avif 2030w" sizes="(max-width:1180px) calc(100vw - 48px), 1100px">
-      <source type="image/webp" srcset="/img/overview-week-1200.webp 1200w, /img/overview-week-2030.webp 2030w" sizes="(max-width:1180px) calc(100vw - 48px), 1100px">
-      <img src="/img/overview-week-1200.webp" width="2030" height="632" loading="lazy" alt="Workstub's Overview: this week's recorded hours per day, with work added by hand on top; and work by client for Acme Systems, Northwind Labs, Globex Partners and Personal projects, with the hours billable and the amounts unbilled.">
-    </picture>
-  </div>
-</div></section>
-
-<section class="mk" id="demo" aria-labelledby="demo-h"><div class="wrap">
-  <h2 id="demo-h">From work log to invoice.</h2>
-  <div class="papers">
-    <a class="doc invoice" href="/samples/invoice.pdf" download><img src="/samples/preview/invoice.webp" width="680" height="880" alt="A sample invoice made by Workstub: business and client details, invoice number, service period, one line for the period's hours, rate and amount, taxes and the total." loading="lazy"></a>
-    <div class="others">
-      <a class="doc sheet" href="/samples/timesheet.xlsx" download><img src="/samples/preview/timesheet.webp" width="680" height="415" alt="A sample timesheet made by Workstub: one row per day and task, with its client, hours and description." loading="lazy"></a>
-      <div class="chips">
-        <a class="chip" href="/samples/invoice.pdf" download><span class="t" aria-hidden="true">PDF</span><span><b>Invoice</b><small>Sample</small></span></a>
-        <a class="chip" href="/samples/timesheet.xlsx" download><span class="t x" aria-hidden="true">XLSX</span><span><b>Timesheet</b><small>Sample</small></span></a>
-        <a class="chip" href="/verify"><span class="t v" aria-hidden="true">PROOF</span><span><b>Verify a document</b><small>Signed and timestamped</small></span></a>
-      </div>
+    </div>
+    <div>
+      <p class="statusline-demo" role="img" aria-label="The status line in Claude Code: today's hours and amount for Acme Systems, and the month's unbilled"><!-- statusline --><span aria-hidden="true">Acme Systems · Today 1.5 h · $240.00 │ Nov 45.3 h · $7,240.00 unbilled</span><!-- /statusline --></p>
+      <ol class="after">
+        <li><span><b>Assign a client</b><p>Each folder belongs to one. Past sessions: <code>Import my past sessions into Workstub.</code></p></span></li>
+        <li><span><b>Review</b><p>In the web app, or ask your agent.</p></span></li>
+        <li><span><b>Invoice</b><p>Each billing cycle, emailed to you.</p></span></li>
+      </ol>
     </div>
   </div>
 </div></section>
 
+<section class="mk" id="documents" aria-labelledby="docs-h"><div class="wrap">
+  <div class="head"><h2 id="docs-h">Ready for billing day.</h2><p>A timesheet and an invoice from your work log.</p></div>
+  <div class="papers">
+    <figure class="paper invoice">
+      <a href="/samples/invoice.pdf" download><img src="/samples/preview/invoice.webp" width="680" height="880" alt="A sample invoice made by Workstub: business and client details, invoice number, service period, one line for the period's hours, rate and amount, taxes and the total." loading="lazy"></a>
+      <figcaption><a class="tap" href="/samples/invoice.pdf" download>Invoice</a><span>PDF · Sample</span></figcaption>
+    </figure>
+    <figure class="paper sheet">
+      <a href="/samples/timesheet.xlsx" download><img src="/samples/preview/timesheet.webp" width="680" height="415" alt="A sample timesheet made by Workstub: one row per day and task, with its client, hours and description." loading="lazy"></a>
+      <figcaption><a class="tap" href="/samples/timesheet.xlsx" download>Timesheet</a><span>XLSX · Sample</span></figcaption>
+    </figure>
+  </div>
+  <div class="proof"><p><b>Signed and timestamped.</b> Anyone can check a document hasn't changed.</p><a class="tap" href="/verify">Verify a document</a></div>
+</div></section>
+
 <section class="mk" id="pricing" aria-labelledby="price-h"><div class="wrap">
-  <h2 id="price-h">Pricing</h2>
+  <div class="head"><h2 id="price-h">Pricing</h2></div>
   <div class="plans">
     <div class="plan">
       <h3>Free</h3>
@@ -229,21 +298,19 @@
   </div>
 </div></section>
 
-<section class="mk" id="faq" aria-labelledby="faq-h"><div class="wrap">
-  <h2 id="faq-h">Questions</h2>
+<section class="mk" id="faq" aria-labelledby="faq-h"><div class="wrap qa">
+  <div><h2 id="faq-h">Questions</h2><p class="small"><a class="tap" href="/docs">Everything else is in the docs</a></p></div>
   <div class="faq">
     <details><summary>Which agents does it work with?</summary><p>Claude Code and Codex, on macOS, Linux and Windows.</p></details>
     <details><summary>What does it record?</summary><p>When each event happened, which tool ran, the paths of files touched, program names (like <code>npm test</code>) and the session's folder. Never your prompts, replies, code, file contents or command output. <a href="/docs/recording#recorded">What's recorded</a></p></details>
-    <details><summary>What does a free account keep on your server?</summary><p>Each session's record, encrypted with a key only you hold, and one entry per task and day (its times, hours, task line, client and a hash of the folder) so your account can count your hours. Never code, prompts or chats. Up to 1 GB, kept while the account exists; export or delete it any time. <a href="/privacy">Privacy</a></p></details>
+    <details><summary>What does a free account keep on your server?</summary><p>Each session's record, encrypted with a key only you hold, and one entry per task and day (its times, hours, task line, client and a hash of the folder) so your account can count your hours. Never code, prompts or chats. Kept while the account exists; export or delete it any time. <a href="/privacy">Privacy</a></p></details>
     <details><summary>How do I cancel Professional?</summary><p>Any time, from your <a href="/app#settings/account">account settings</a>. Your plan runs to the end of the period you paid for. Recording, sync, your hours and earnings, the MCP server, the API, export and delete stay free. Documents kept on our server are deleted 90 days after the plan ends; the ones you downloaded are yours.</p></details>
-    <details><summary>What's the difference between a preview and a document?</summary><p>Free accounts download previews marked PREVIEW. Professional makes the real documents, with a proof, and emails them to you each billing cycle.</p></details>
   </div>
-  <p class="also small"><a class="tap" href="/docs">Everything else is in the docs</a></p>
 </div></section>
 
-<section class="mk start" id="start" aria-labelledby="start-h" style="border-bottom:0"><div class="wrap">
+<section class="mk start" id="start" aria-labelledby="start-h"><div class="wrap">
   <h2 id="start-h">Start with your next session.</h2>
-  <div class="actions"><a class="btn btn-primary btn-lg" href="#install">Get started for free</a><a class="btn btn-lg" href="/account" data-signin>Sign in</a></div>
+  <a class="btn btn-primary btn-lg" href="#install">Install free</a>
 </div></section>
 </main>
 
@@ -252,6 +319,7 @@
   <nav aria-label="Site"><a href="/docs">Docs</a><a href="/verify">Verify</a><a href="https://github.com/bureaucrat-ca/workstub">GitHub</a><a href="https://github.com/bureaucrat-ca/workstub/releases">Releases</a><a href="https://github.com/bureaucrat-ca/workstub/issues">Report a bug</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
 </div></footer>
 <script src="/site.js" defer></script>
+<script type="module" src="/pages/home.js"></script>
 <script src="/analytics.js" defer></script>
 </body>
 </html>

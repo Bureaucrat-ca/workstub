@@ -351,6 +351,8 @@ test("work added by hand is never recorded time; no projection or ratio from it"
   const facts = await p.$$eval("#o-facts > div", (ds) => Object.fromEntries(ds.map((d) => [d.querySelector("dt").textContent, d.querySelector("dd").textContent])));
   assert.deepEqual([await p.textContent("#o-billable"), facts.Recorded, facts["Added by hand"]], ["9.50 h", "0.00 h", "9.50 h"]);
   assert.match(await p.textContent("#o-cl-rows"), /0\.00 h9\.50 h billable · 9\.50 h by hand/, "by client: none recorded, all by hand");
+  // Ready to bill: the hours by hand on a line of their own, never wrapped after a dot (the owner, 2026-12-21).
+  assert.deepEqual(await p.$$eval("#ready > li .rb-who small.num", (ss) => ss.map((s) => s.textContent)), ["9.50 h unbilled", "9.50 h by hand"]);
   await go(p, "overview/analytics/clients");
   const card = await p.textContent("#n-cycle article");
   assert.doesNotMatch(card, /By the end/, "two days worked: no projection");

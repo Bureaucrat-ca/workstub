@@ -120,7 +120,8 @@ function review(c) {
   a.addEventListener("click", () => setWork({ client: c.client, from: c.cycle.from, to: c.cycle.to }));
   return a;
 }
-const who = (c, line) => el("div", { className: "rb-who" }, el("b", { textContent: c.client }), el("small", { textContent: cycleLine(c.cycle, period === "previous") }), el("small", { className: "num", textContent: line }));
+// Each figure line on a line of its own (none given as null is left out).
+const who = (c, ...lines) => el("div", { className: "rb-who" }, el("b", { textContent: c.client }), el("small", { textContent: cycleLine(c.cycle, period === "previous") }), ...lines.filter(Boolean).map((line) => el("small", { className: "num", textContent: line })));
 
 function readyRow(e, c) {
   // Without a rate there is no invoice to make, but the timesheet can be.
@@ -131,8 +132,7 @@ function readyRow(e, c) {
   const num = e.hidden ? el("b", { className: "num", textContent: HIDDEN })
     : c.cycle.unbilled.amount != null ? el("b", { className: "num", textContent: money(c.cycle.unbilled.amount, c.currency) })
     : el("a", { className: "setrate", href: `#clients/${enc(c.client)}/rate`, textContent: "Set rate", ariaLabel: `Set ${c.client}'s rate` });
-  const line = `${hours(c.cycle.unbilled.hours)} unbilled${c.cycle.manual > 0 ? ` · ${hours(c.cycle.manual)} by hand` : ""}`;
-  return el("li", { className: "rb" }, who(c, line), el("div", { className: "rb-num" }, num), el("div", { className: "acts rb-acts" }, review(c), make));
+  return el("li", { className: "rb" }, who(c, `${hours(c.cycle.unbilled.hours)} unbilled`, c.cycle.manual > 0 ? `${hours(c.cycle.manual)} by hand` : null), el("div", { className: "rb-num" }, num), el("div", { className: "acts rb-acts" }, review(c), make));
 }
 
 function invoicedRow(e, c) {

@@ -30,12 +30,20 @@ test("busy time is capped at two hours, in case a session hangs", () => {
   assert.equal(activeMs(events), 60_000);
 });
 
-test("events without kinds keep the ten-minute rule", () => {
-  assert.equal(activeMs([{ t: ev(0).t }, { t: ev(25).t }, { t: ev(26).t }]), 60_000);
+test("events without kinds keep the half-hour rule", () => {
+  assert.equal(activeMs([{ t: ev(0).t }, { t: ev(35).t }, { t: ev(36).t }]), 60_000);
 });
 
 test("a short session counts only its recorded time, with no minimum", () => {
   const events = [ev(0, "prompt"), { t: new Date(T0 + 20_000).toISOString(), ev: "stop" }];
   assert.equal(activeMs(events), 20_000);
   assert.equal(byDay(events), 20_000);
+});
+
+// The owner's Radium session on 2026-12-21: pauses of 12 and 20 minutes between replies were
+// work (reading, testing), the 58-minute one was time away.
+test("the user's pauses up to half an hour count; a longer one counts nothing", () => {
+  const events = [ev(0, "prompt"), ev(1, "stop"), ev(13, "prompt"), ev(14, "stop"), ev(34, "prompt"), ev(35, "stop"), ev(93, "prompt"), ev(94, "stop")];
+  assert.equal(activeMs(events), 36 * 60_000);
+  assert.equal(byDay(events), 36 * 60_000);
 });

@@ -66,7 +66,7 @@ Signed out, Workstub keeps recording locally and sends nothing.
 
 ## Hours look wrong
 
-- Hours are active time: your own pauses over ten minutes are left out (the agent's working time
+- Hours are active time: your own pauses over half an hour are left out (the agent's working time
   counts, up to two hours at a stretch), each entry exact, each client's day rounded to the quarter hour.
 - Two sessions at the same time are flagged; for one client the shared minutes are billed once.
 - Change anything before you bill: "Bill 1.5 hours for Tuesday's session", or "Don't bill it."

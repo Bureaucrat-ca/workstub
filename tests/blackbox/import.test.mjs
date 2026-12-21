@@ -78,7 +78,7 @@ test("a Codex rollout gives the events the live hooks recorded for the same sess
 
 test("imported work has the same hours and documents as work recorded live, and keeps nothing more", async () => {
   const live = user(server), imported = user(server);
-  // Yesterday at 10:00: 40 minutes of work, a 25-minute pause, then 30 more.
+  // Yesterday at 10:00: 40 minutes of work, a 35-minute pause, then 30 more.
   const d = new Date(server.now()); d.setDate(d.getDate() - 1); d.setHours(10, 0, 0, 0);
   const t0 = d.getTime(), at = (m) => t0 + m * MIN;
   const secret = "sk_live_" + "4eC39HqLyjWDarjtT1zdp7dc";
@@ -86,13 +86,13 @@ test("imported work has the same hours and documents as work recorded live, and 
   for (let m = 3; m <= 40; m += 3) steps.push(m % 2 ? { at: at(m), tool: "Edit", input: { file_path: "/w/shop/src/cart.ts", old_string: "a", new_string: "SECRET CONTENT" } } : { at: at(m), tool: "Bash", input: { command: `STRIPE_KEY=${secret} npm test` }, output: "customer list" });
   steps.push({ at: at(41), tool: "Bash", input: { command: "false" }, error: true });
   steps.push({ at: at(42), reply: true });
-  steps.push({ at: at(67), prompt: "now the totals" });
-  for (let m = 70; m <= 95; m += 5) steps.push({ at: at(m), tool: "MultiEdit", input: { file_path: "/w/shop/src/total.ts", edits: [{ old_string: "x", new_string: "y" }] } });
-  steps.push({ at: at(97), reply: true });
+  steps.push({ at: at(77), prompt: "now the totals" });
+  for (let m = 80; m <= 105; m += 5) steps.push({ at: at(m), tool: "MultiEdit", input: { file_path: "/w/shop/src/total.ts", edits: [{ old_string: "x", new_string: "y" }] } });
+  steps.push({ at: at(107), reply: true });
   const session = { id: "5e1f0c2a-1111-4222-8333-944455556666", cwd: "/w/shop", steps };
   liveSession(live, "claude-code", session, offsetAt);
   claudeSession(imported, session);
-  age(imported.env.CLAUDE_CONFIG_DIR, at(100));
+  age(imported.env.CLAUDE_CONFIG_DIR, at(110));
   assert.match(imported.ws("import").out, /Imported 1 session/);
 
   // Both on accounts of their own, the same client and rate: the same entries and documents.

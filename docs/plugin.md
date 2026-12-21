@@ -82,7 +82,7 @@ deploy script's TLS check"): on the timesheet and in the Work log (the invoice s
 
 ## Hours
 
-- Active time: the time between recorded events. Your own pauses over ten minutes are left out; time the agent spends working counts, up to two hours at a stretch.
+- Active time: the time between recorded events. Your own pauses over half an hour are left out; time the agent spends working counts, up to two hours at a stretch.
 - Each entry (a session, or one of its tasks, on a day) is billed its exact time; each client's day
   rounds to the quarter hour, on its largest line, so the lines add up. Hours you set and invoiced
   work never change.

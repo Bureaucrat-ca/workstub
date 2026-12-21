@@ -158,7 +158,7 @@ ${table(["System", "Folder"], [
 <p><code>WORKSTUB_HOME</code> puts it elsewhere. Versions before 0.6.1 used <code>~/.workstub</code>; it moves by itself.</p>
 <h2 id="hours">Hours</h2>
 <ul>
-<li>Hours are active time: your own pauses over ten minutes are left out; time the agent spends working counts, up to two hours at a stretch.</li>
+<li>Hours are active time: your own pauses over half an hour are left out; time the agent spends working counts, up to two hours at a stretch.</li>
 <li>Each entry (a session, or one of its <a href="/docs/tasks">tasks</a>, on a day) is billed its exact time; each client's day rounds to the quarter hour, on its largest line.</li>
 <li>Sessions past midnight are split at midnight. Days follow your computer's time zone; work keeps the day it had where it was recorded.</li>
 <li>Overlapping sessions are flagged; for one client, the same minutes are billed once.</li>

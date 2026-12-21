@@ -245,14 +245,14 @@ for (const [where, open] of Object.entries(books)) {
       assert.equal((await preview(call, "Alder", "2026-12-15", "2026-12-15")).hours, 0.25);
     });
 
-    test("2. idle time: a pause of the person's over ten minutes is left out entirely, however long the session stays open", async () => {
+    test("2. idle time: a pause of the person's over half an hour is left out entirely, however long the session stays open", async () => {
       fresh();
-      // 28 minutes of work, 3.5 hours with nothing, 20 minutes, then an 11-minute pause and 8 more.
-      recordAt("idle", "/work/a", [...turn("2026-12-09T09:00:00-05:00", 30), ...turn("2026-12-09T13:00:00-05:00", 20), ...turn("2026-12-09T13:31:00-05:00", 8)]);
+      // 28 minutes of work, 3.5 hours with nothing, 20 minutes, then a 31-minute pause and 8 more.
+      recordAt("idle", "/work/a", [...turn("2026-12-09T09:00:00-05:00", 30), ...turn("2026-12-09T13:00:00-05:00", 20), ...turn("2026-12-09T13:51:00-05:00", 8)]);
       const call = await open();
       await forClient(call, "Alder", ["idle"]);
       const [e] = await entries(call, "2026-12-09", "2026-12-09", "Alder");
-      assert.equal(e.recorded, Math.round((56 / 60) * 100) / 100, "28 + 20 + 8 minutes; the 3.5-hour and 11-minute gaps are not counted");
+      assert.equal(e.recorded, Math.round((56 / 60) * 100) / 100, "28 + 20 + 8 minutes; the 3.5-hour and 31-minute gaps are not counted");
       assert.equal(e.hours, 1);
       assert.equal((await preview(call, "Alder", "2026-12-09", "2026-12-09")).hours, 1);
     });

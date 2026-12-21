@@ -86,7 +86,7 @@ test("changing, removing or reordering a record breaks the chain", () => {
   assert.equal(sessions()[0].chain.ok, false);
 });
 
-test("active time skips idle gaps over ten minutes", () => {
+test("active time skips idle gaps over half an hour", () => {
   const at = (m) => ({ t: new Date(Date.UTC(2026, 11, 1, 9, m)).toISOString() });
   assert.equal(activeMs([at(0), at(5), at(9), at(40), at(42)]), 11 * 60_000);
   assert.equal(activeMs([at(0)]), 0);

@@ -27,5 +27,8 @@ jobs:
           for f in /etc/apt/sources.list.d/*; do grep -q 'ubuntu\.com' "$f" || sudo rm -f "$f"; done
           sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq original-awk >/dev/null
           mkdir -p "$RUNNER_TEMP/bsd" && ln -sf "$(command -v original-awk)" "$RUNNER_TEMP/bsd/awk"
+      # The runner has PowerShell 7: record.ps1 is the release's to test (Windows), not this job's.
       - name: Recorder under BSD awk, as on macOS
+        env:
+          WORKSTUB_RECORDERS: record.sh, hook commands under sh
         run: PATH="$RUNNER_TEMP/bsd:$PATH" sh scripts/with-tmp.sh sh -c 'CLAUDE_CONFIG_DIR=$TMPDIR/claude CODEX_HOME=$TMPDIR/codex node --test tests/recorder-golden.test.mjs tests/recorder.test.mjs tests/import.test.mjs tests/statusline.test.mjs'

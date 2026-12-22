@@ -92,11 +92,14 @@ jobs:
           if-no-files-found: error
           retention-days: 3
   # The Windows helper as a Windows user gets it: run, and downloaded by bin/workstub.ps1 (first
-  # install, after an update, two launches at once) under Windows PowerShell 5.1.
+  # install, after an update, two launches at once) under Windows PowerShell 5.1. Then native
+  # Windows, no WSL: the recorder (hooks/record.ps1) writes the same bytes as record.sh under
+  # Windows PowerShell 5.1, PowerShell 7 and Git Bash, and the CLI tests pass with the recorder
+  # and launcher (bin/workstub.ps1) Windows users get. Here only, not on every push (Test).
   windows:
     needs: build
     runs-on: windows-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     permissions:
       contents: read
     steps:
@@ -117,6 +120,10 @@ jobs:
         run: node --test tests/launcher-windows.test.mjs
         env:
           WORKSTUB_TEST_EXE: ${{ github.workspace }}\dist\workstub-windows-x64.exe
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Recorders, import and helper on Windows
+        shell: bash
+        run: node --test tests/recorder-golden.test.mjs tests/recorder.test.mjs tests/import.test.mjs tests/helper.test.mjs tests/statusline.test.mjs tests/update.test.mjs tests/lock.test.mjs
   publish:
     needs: [build, windows]
     runs-on: ubuntu-latest

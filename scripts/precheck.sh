@@ -1,7 +1,7 @@
 #!/bin/sh
 # Before a push, at once: unit, black-box, and real agents when the plugin's files changed. Under
-# 5 minutes. CI's own copies (its Linux container, BSD awk, Windows) run on every push; this
-# computer can't run them all at once in time. `npm run blackbox:ci` runs CI's Linux jobs here.
+# 5 minutes. The heavy tests run only here: CI (.github/workflows/test.yml) runs the recorder
+# under BSD awk, in under two minutes; the release runs Windows.
 # Usage: sh scripts/precheck.sh [base]   (base: what the branch is compared with, origin/main;
 # changes not committed yet count too)
 set -u

@@ -7,7 +7,7 @@
 // Each entry opens its own screen (#entry/<key>), where billed hours, description, billable and
 // client change (PATCH /v1/entries/<key>). Recorded time and its source never change; work added
 // by hand can be deleted. Days and times are this browser's (site/ws/days.js).
-import { $, el, call, enc, iso, today, monthStart, monthEnd, session, clients, loadClients, day, hrs, hrsOf, recMs, billMs, showErr, say, resendButton, time, watch, saved as kept } from "/ws/core.js";
+import { $, el, call, enc, iso, today, monthStart, monthEnd, session, clients, loadClients, day, hrs, hrsOf, recMs, billMs, showErr, resendButton, time, watch, saved as kept } from "/ws/core.js";
 import { number, hours, hoursShort, weekdays, LOCALE } from "/ws/format.js";
 import { dayBounds, monthWeeks, stretches, daySummary } from "/ws/days.js";
 import { deleteChat, listChats } from "/chats.js";
@@ -88,7 +88,6 @@ export async function loadWork() {
       $("w-list").hidden = !rest.length;
       $("w-none").hidden = list.length > 0;
     } else drawMonth();
-    summary(list, rest);
   } catch (e) { showErr($("w-err"), e); }
 }
 
@@ -169,16 +168,6 @@ $("w-today").addEventListener("click", () => go(iso(new Date())));
 // The status filter: the API's (lib/api.mjs: GET /v1/entries status), from each entry's invoice.
 const onDocuments = (e) => e.billable && e.hours > 0;
 const STATUS = { billable: (e) => onDocuments(e) && !e.invoice, invoiced: (e) => !!e.invoice, "not-billable": (e) => !onDocuments(e) };
-
-
-// The dates' totals: recorded time beside what will be billed.
-function summary(all, shown) {
-  if (!all.length) return say($("w-sum"));
-  const recorded = shown.reduce((a, e) => a + (e.recorded || 0), 0);
-  const billed = shown.filter((e) => e.billable && e.client).reduce((a, e) => a + e.hours, 0);
-  const ask = all.filter((e) => e.client === null).length;
-  $("w-sum").replaceChildren(el("b", { textContent: `${shown.length} ${shown.length === 1 ? "entry" : "entries"}` }), ` · ${hrs(recorded)} recorded · ${hrs(billed)} billable`, ask ? ` · ${ask} to assign` : "");
-}
 
 // Who a session is for: a client, a new client named here, or not client work (recorded work
 // only). pick(value) gets a name or false.

@@ -79,14 +79,19 @@ const styleOf = (styles, id) => {
 const pageTexts = (buf) => { const f = join(dir, `${Math.random()}.pdf`); writeFileSync(f, buf); return execFileSync("pdftotext", ["-layout", f, "-"], { encoding: "utf8" }).split("\f").slice(0, -1).map((p) => p.replace(/[\s  ]+/g, " ")); };
 const invoiceOf = (out) => out.files.find(([n]) => n.endsWith(".pdf"))[1];
 
-test("a signed invoice says it is digitally signed and timestamped and where to verify it, readably and as a link; the record is small print", () => {
+test("a signed invoice says it is digitally signed and timestamped and where to verify it, as a link, in light grey; nothing more (no sessions, no record)", () => {
   const signed = invoiceOf(make("invoice", { proof: true }));
   const text = pdfText(signed);
   assert.match(signed.toString("latin1"), /\/URI \(https:\/\/workstub\.dev\/verify\)/, "a link");
-  assert.match(text, /Digitally signed and timestamped · Verify at workstub\.dev\/verify · Backed by 3 recorded sessions · record [0-9a-f]{16}/, "one footer line");
+  assert.match(text, /Digitally signed and timestamped · Verify at workstub\.dev\/verify\s*$/, "one footer line, the last");
+  assert.doesNotMatch(text, /Backed by|recorded sessions|\brecord [0-9a-f]/);
   const ops = drawn(signed);
-  const sizeOf = (s) => Number(new RegExp(`/F\\d+ ([\\d.]+) Tf [^<]*<${Buffer.from(s, "latin1").toString("hex")}`, "i").exec(ops)?.[1]);
+  const hex = (s) => Buffer.from(s, "latin1").toString("hex");
+  const sizeOf = (s) => Number(new RegExp(`/F\\d+ ([\\d.]+) Tf [^<]*<${hex(s)}`, "i").exec(ops)?.[1]);
   assert.ok(sizeOf("Digitally signed") >= 7.5, "the link is readable");
+  // Very light grey, the link too: there for whoever checks, out of the reader's way.
+  const colorOf = (s) => new RegExp(`([\\d.]+) ([\\d.]+) ([\\d.]+) rg[^<]*<${hex(s)}`, "i").exec(ops)?.slice(1, 4).map(Number);
+  for (const s of ["Digitally signed", "workstub.dev/verify"]) assert.ok(colorOf(s)?.every((c) => c >= 0.65 && c <= 0.8), `${s}: light grey, got ${colorOf(s)}`);
   const fr = pdfText(invoiceOf(makeDoc({ name: "Northwind", c: { ...client, locale: "fr-CA" }, me: { ...me }, contractor: { name: me.from }, doc: "invoice", period, list, number: "2027-0001", now, proof: true })));
   assert.ok(fr.includes("Signée numériquement et horodatée · Vérifier sur workstub.dev/verify"), fr);
   const es = pdfText(invoiceOf(makeDoc({ name: "Northwind", c: { ...client, locale: "es-ES" }, me: { ...me }, contractor: { name: me.from }, doc: "invoice", period, list, number: "2027-0001", now, proof: true })));
@@ -95,7 +100,7 @@ test("a signed invoice says it is digitally signed and timestamped and where to 
 
 test("previews and unsigned invoices don't claim a signature: a Professional's exact preview points where to verify, nothing else does", () => {
   const draft = pdfText(invoiceOf(make("invoice", { proof: true, draft: true })));
-  assert.ok(draft.includes("Verify at workstub.dev/verify · Backed by 3 recorded sessions"), draft);
+  assert.match(draft, /Verify at workstub\.dev\/verify\s*$/, draft);
   for (const [why, out] of [["a Professional's preview", draft], ["unsigned (made on this computer)", pdfText(invoiceOf(make("invoice")))], ["a free preview", pdfText(invoiceOf(make("invoice", { preview: true, number: undefined })))]]) {
     assert.ok(!/signed|timestamped/i.test(out), `${why}: no claim\n${out}`);
     if (why !== "a Professional's preview") assert.ok(!out.includes("workstub.dev/verify"), `${why}: nothing to verify`);

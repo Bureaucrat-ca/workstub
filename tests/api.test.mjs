@@ -512,8 +512,8 @@ describe("the preview is the PDF", () => {
     assert.equal((await checkSeal(real, PUB)).status, "valid");
     // Line for line, but for the footer: only the made invoice is signed, and says so.
     assert.deepEqual(unfooted(shown), unfooted(real), "the same text, line for line");
-    assert.match(footer(real), /Digitally signed and timestamped · Verify at workstub\.dev\/verify · Backed by/);
-    assert.match(footer(shown), /^\s*Verify at workstub\.dev\/verify · Backed by/, "the preview: where to verify, no claim");
+    assert.match(footer(real), /Digitally signed and timestamped · Verify at workstub\.dev\/verify\s*$/);
+    assert.match(footer(shown), /^\s*Verify at workstub\.dev\/verify\s*$/, "the preview: where to verify, no claim");
     assert.ok(lines(shown).some((l) => l.includes(`INVOICE NO.`) && l.includes(made.body.document.number)), "the number it gets");
     assert.ok(!lines(shown).join("\n").includes("PREVIEW"));
     assert.ok(lines(shown).join("\n").includes("Verify at workstub.dev/verify"));

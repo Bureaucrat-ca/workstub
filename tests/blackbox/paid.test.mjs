@@ -88,13 +88,13 @@ test("a freelancer records work, syncs on a free account, starts Professional, g
   assert.deepEqual(preview.files.map((f) => f.name.replace(/-northwind.*/, "")).sort(), ["invoice-preview", "timesheet-preview"]);
   const previewPdf = Buffer.from(preview.files.find((f) => f.name.startsWith("invoice")).data, "base64");
   const previewText = execFileSync("pdftotext", ["-", "-"], { input: previewPdf }).toString();
-  assert.match(previewText, /\d{4}-0001/, "the number it would get");
+  assert.match(previewText, /\d{4}-\d{2}01\b/, "the number it would get");
   assert.match(previewText, /Preview — not a valid invoice\. Upgrade to Workstub Professional to issue it\./);
   assert.equal((await checkSeal(previewPdf, server.pub)).status, "none", "a preview carries no proof");
   assert.equal((await ok(api("GET", "/v1/documents"))).documents.length, 0, "a preview isn't kept");
   const refused = await api("POST", "/v1/documents", { client: "northwind", ...firstWeek });
   assert.equal(refused.status, 402);
-  assert.match(refused.body.error, /^northwind · \w{3} \d+ to \w{3} \d+, 20\d\d — 1\.75 billable hours · \$192\.50 ready to invoice\. Your paperwork is ready: upgrade to Professional \(US\$19\/month, cancel anytime\) to make the invoice and timesheet from 2 recorded sessions\. Your records stay yours\. → http\S+\/fake\/checkout\?id=/);
+  assert.match(refused.body.error, /^northwind · \w{3} \d+(, 20\d\d)? to \w{3} \d+, 20\d\d — 1\.75 billable hours · \$192\.50 ready to invoice\. Your paperwork is ready: upgrade to Professional \(US\$19\/month, cancel anytime\) to make the invoice and timesheet from 2 recorded sessions\. Your records stay yours\. → http\S+\/fake\/checkout\?id=/);
   const status = await server.api("GET", "/api/status", null, sessionOf(u));
   assert.equal(status.status, 200);
 

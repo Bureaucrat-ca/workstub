@@ -211,7 +211,7 @@ describe("computers never receive payment details", () => {
 });
 
 describe("only the PDF has the full values", () => {
-  test("the invoice prints a PAYMENT block with the chosen methods in full and a link; the answer, its JSON and the email don't", async () => {
+  test("the invoice prints a PAYMENT DETAILS block with the chosen methods in full and a link; the preview masks them; the answer, its JSON and the email don't", async () => {
     const t = make();
     const { ok } = await account(t);
     pro(t);
@@ -225,17 +225,18 @@ describe("only the PDF has the full values", () => {
     const made = await ok("POST", "/v1/documents", { ...range, make: ["invoice"], send: "me" });
     const pdf = made.files.find((f) => f.name.endsWith(".pdf"));
     const text = pdfText(pdf.data);
-    assert.match(text, /PAYMENT Direct deposit \(EFT\) Institution 999 · Transit 12345 · Account 1234567053 Account holder: Jordan Sample Interac e-Transfer: pay\.sample@example\.com Pay online: https:\/\/buy\.stripe\.com\/test_7sample/);
+    assert.match(text, /PAYMENT DETAILS Payment method Direct deposit \(EFT\) Account holder Jordan Sample Institution no\. 999 Transit no\. 12345 Account no\. 1234567053 Interac e-Transfer: pay\.sample@example\.com Pay online: https:\/\/buy\.stripe\.com\/test_7sample/);
     assert.match(Buffer.from(pdf.data, "base64").toString("latin1"), /\/URI \(https:\/\/buy\.stripe\.com\/test_7sample\)/, "the link is clickable");
     const json = made.files.find((f) => f.name.endsWith(".json"));
     assert.deepEqual(leaks(Buffer.from(json.data, "base64").toString()), [], "the invoice's record (.json) doesn't carry them");
     assert.deepEqual(leaks({ ...made, files: made.files.map((f) => f.name) }), []);
     const mail = t.mails.find((m) => m[3]?.length);
     assert.deepEqual(leaks([mail[1], mail[2], mail[4]]), [], "the email's subject, text and HTML");
-    assert.match(pdfText(mail[3].find((a) => a.name.endsWith(".pdf")).data), /Account 1234567053/, "the attached PDF carries them");
-    // A preview's file too (Professional: the invoice as it will be).
-    const preview = await ok("POST", "/v1/documents", { ...range, make: ["invoice"], preview: "files" });
-    assert.match(pdfText(preview.files[0].data), /Account 1234567053/);
+    assert.match(pdfText(mail[3].find((a) => a.name.endsWith(".pdf")).data), /Account no\. 1234567053/, "the attached PDF carries them");
+    // A preview's file: the block as it will be, every value masked to its last characters.
+    const preview = pdfText((await ok("POST", "/v1/documents", { ...range, make: ["invoice"], preview: "files" })).files[0].data);
+    assert.match(preview, /Payment method Direct deposit \(EFT\) Account holder Jordan Sample Institution no\. ••• Transit no\. ••• Account no\. •••053 Interac e-Transfer: •••com/);
+    assert.deepEqual(leaks(preview), ["Jordan Sample"], "no full value in the preview but the holder's name");
   });
 
   test("a client without methods: no PAYMENT block; notes stay as they were", async () => {
@@ -249,7 +250,7 @@ describe("only the PDF has the full values", () => {
     assert.ok(!/PAYMENT|1234567053/.test(text), text);
     await ok("PUT", "/v1/clients/Alderbrook", { notes: "PO 4471" });
     const noted = pdfText((await ok("POST", "/v1/documents", { client: "Alderbrook", from: today, to: today, make: ["invoice"] })).files[0].data);
-    assert.match(noted, /PAYMENT PO 4471/);
+    assert.match(noted, /PAYMENT DETAILS PO 4471/);
   });
 });
 

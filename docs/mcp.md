@@ -460,7 +460,7 @@ Returns the summary: `{ "preview": true, "client", "from", "to", "currency", "en
 "hours", "subtotal", "taxes", "total", "lines" }`, and `"endsAfterToday": true` when `to` is after
 today (the period isn't over yet: worth telling the user). With `files: true`, `lines` is left out and each
 document comes as a resource (`workstub://previews/<name>`). With Professional each file is exactly
-what `make_documents` would make (the invoice's number, dates and wording), without the proof;
+what `make_documents` would make (the invoice's number, dates and wording), without the proof and with payment details masked;
 otherwise PDFs marked PREVIEW on every page, with the number the invoice would get and no proof,
 not valid documents. Previewing never advances the invoice counter.
 

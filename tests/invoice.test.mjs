@@ -47,7 +47,7 @@ const pdfOf = (out) => out.files.find(([n]) => n.endsWith(".pdf"))[1];
 test("like the owner's invoice: INVOICE, its facts, From and Bill to, one line for the period's work, the totals at the right", () => {
   const out = invoice();
   const text = pdfText(pdfOf(out));
-  for (const w of ["INVOICE", "INVOICE NO. 2027-0007", "DATE January 4, 2027", "DUE DATE February 3, 2027", "SERVICE PERIOD December 1, 2026 to December 31, 2026", "TERMS Net 30",
+  for (const w of ["INVOICE", "INVOICE NO. 2027-0007", "DATE January 4, 2027", "SERVICE PERIOD December 1, 2026 to December 31, 2026", "TERMS Net 30",
     "FROM", "Sample Consulting", "BILL TO", "Client Co", "Attn: Pat Example", "GST/HST: 123456789 RT0001",
     "DESCRIPTION HOURS RATE (CAD) AMOUNT (CAD)", "Professional services 8.80 $175.00 $1,540.00",
     "Subtotal $1,540.00", "HST (13%) $200.20", "Total due (CAD) $1,740.20", "Digitally signed and timestamped · Verify at workstub.dev/verify · Backed by 3 recorded sessions · record"]) assert.ok(text.includes(w), `missing "${w}"\n${text}`);
@@ -100,7 +100,7 @@ test("the timesheet's total is the invoice's subtotal", async () => {
   assert.equal(totalOf(sheet({ c: FIXED, from: "2026-12-01", to: "2026-12-31" })), invoice({ c: FIXED }).invoice.subtotal, "a fixed fee: the fee under the total");
 });
 
-test("dry: no 'added by hand', no summary line, no amount due up top, the due date and the currency once, no session ids", () => {
+test("dry: no 'added by hand', no summary line, no amount due up top, the currency once, no session ids", () => {
   for (const [locale, gone] of [["en-CA", ["added by hand", "hours at", "an hour", "AMOUNT DUE", "CAD ·", "Due February", "s_00000"]],
     ["fr-CA", ["ajouté à la main", "l’heure", "MONTANT DÛ", "CAD ·", "Échéance le", "s_00000"]],
     ["es-ES", ["añadido a mano", "la hora", "IMPORTE A PAGAR", "CAD ·", "Vence el", "s_00000"]]]) {
@@ -178,7 +178,7 @@ function values(inv, settings, contractorEmail, pages) {
   for (const s of [...v.from.lines, ...v.to.lines]) add(s);
   add(inv.to.name); // in Bill to only
   add(inv.from.name, pages); add(inv.number, pages); // ALLOWED.laterPages
-  for (const s of [f.long(inv.issued), f.long(inv.due), ...v.facts.map(([, x]) => x)]) add(s);
+  for (const s of [f.long(inv.issued), ...v.facts.map(([, x]) => x)]) add(s);
   for (const l of v.lines) add(l.dates, 2); // ALLOWED.periodUnderLine
   // Money and hours: each place the invoice shows a figure on purpose counts once, so the same
   // figure in two of them is one of the ALLOWED pairs; anywhere else, it's a repeat.
@@ -234,24 +234,33 @@ const PAYING = [
 ];
 const paid = (o = {}, payment = PAYING) => makeDoc({ name: "Client Co", c: hourly, me: { ...me, notes: undefined }, contractor: { name: me.from }, doc: "invoice", period: periodOf("2026-12-01", "2026-12-31"), list: work, number: "2027-0007", now: NOW, proof: true, payment, ...o });
 
-test("how to pay: PAYMENT under the totals, each chosen method on short lines with its full values, a link clickable; nothing in the invoice's data", () => {
+test("how to pay: PAYMENT DETAILS under the totals, each chosen method with its full values (a bank's as labelled rows), a link clickable; nothing in the invoice's data", () => {
   const out = paid();
   const text = pdfText(pdfOf(out));
-  assert.ok(text.includes("Total due (CAD) $1,740.20 PAYMENT Interac e-Transfer: pay@sample.example Direct deposit (EFT) Institution 999 · Transit 12345 · Account 1234567053 Account holder: Sample Consulting Inc. Pay online: https://buy.stripe.com/test_7sample"), text);
+  assert.ok(text.includes("Total due (CAD) $1,740.20 PAYMENT DETAILS Interac e-Transfer: pay@sample.example Payment method Direct deposit (EFT) Account holder Sample Consulting Inc. Institution no. 999 Transit no. 12345 Account no. 1234567053 Pay online: https://buy.stripe.com/test_7sample"), text);
   assert.match(Buffer.from(pdfOf(out)).toString("latin1"), /\/URI \(https:\/\/buy\.stripe\.com\/test_7sample\)/);
   const json = out.files.find(([n]) => n.endsWith(".json"))[1].toString();
   for (const v of ["1234567053", "pay@sample.example", "Sample Consulting Inc."]) assert.ok(!json.includes(v) && !JSON.stringify(out.invoice).includes(v), v);
   // In French and Spanish.
   const fr = pdfText(pdfOf(paid({ c: { ...hourly, locale: "fr-CA" } })));
-  assert.ok(fr.includes("PAIEMENT Virement Interac : pay@sample.example Dépôt direct (TEF) Institution 999 · Transit 12345 · Compte 1234567053 Titulaire du compte : Sample Consulting Inc. Payer en ligne : https://buy.stripe.com/test_7sample"), fr);
+  assert.ok(fr.includes("COORDONNÉES DE PAIEMENT Virement Interac : pay@sample.example Mode de paiement Dépôt direct (TEF) Titulaire du compte Sample Consulting Inc. N° d’institution 999 N° de transit 12345 N° de compte 1234567053 Payer en ligne : https://buy.stripe.com/test_7sample"), fr);
   const es = pdfText(pdfOf(paid({ c: { ...hourly, locale: "es-ES" } })));
-  assert.ok(es.includes("PAGO Transferencia Interac: pay@sample.example Depósito directo (EFT) Institución 999 · Tránsito 12345 · Cuenta 1234567053 Titular de la cuenta: Sample Consulting Inc. Pagar en línea: https://buy.stripe.com/test_7sample"), es);
+  assert.ok(es.includes("DATOS DE PAGO Transferencia Interac: pay@sample.example Método de pago Depósito directo (EFT) Titular de la cuenta Sample Consulting Inc. N.º de institución 999 N.º de tránsito 12345 N.º de cuenta 1234567053 Pagar en línea: https://buy.stripe.com/test_7sample"), es);
 });
 
 test("how to pay: none chosen, no PAYMENT block; notes stay as they were, after the methods when there are both", () => {
   assert.ok(!pdfText(pdfOf(paid({}, []))).includes("PAYMENT"));
-  assert.ok(pdfText(pdfOf(invoice())).includes("PAYMENT Wire: Bank 001, transit 12345."), "notes alone, as before");
+  assert.ok(pdfText(pdfOf(invoice())).includes("PAYMENT DETAILS Wire: Bank 001, transit 12345."), "notes alone, as before");
   const both = pdfText(pdfOf(paid({ me: me }, PAYING.slice(0, 1))));
-  assert.ok(both.includes("PAYMENT Interac e-Transfer: pay@sample.example Wire: Bank 001, transit 12345."), both);
+  assert.ok(both.includes("PAYMENT DETAILS Interac e-Transfer: pay@sample.example Wire: Bank 001, transit 12345."), both);
   assert.equal(both.split("PAYMENT").length - 1, 1, "one heading");
+});
+
+test("like the owner's invoice: the terms say when it's due, no due date beside them; a numbered company on its own line under the client's name", () => {
+  const text = pdfText(pdfOf(invoice({ c: { ...FIXED, dueDays: 30, legalName: "Northwind Ltd (1234567 Ontario Corp.)" } })));
+  assert.match(text, /TERMS Net 30/);
+  assert.doesNotMatch(text, /DUE DATE|February 3, 2027/);
+  const lines = execFileSync("pdftotext", ["-layout", "-", "-"], { input: pdfOf(invoice({ c: { ...FIXED, legalName: "Northwind Ltd (1234567 Ontario Corp.)" } })) }).toString().split("\n");
+  assert.ok(lines.some((l) => /Northwind Ltd\s*$/.test(l)), "the name alone on its line");
+  assert.ok(lines.some((l) => /\(1234567 Ontario Corp\.\)\s*$/.test(l) && !l.includes("Northwind")), "the company number under it");
 });

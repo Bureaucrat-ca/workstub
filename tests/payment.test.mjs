@@ -3,7 +3,7 @@
 // is made up (checksums computed, never a real bank's).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { abaValid, bicValid, ibanValid, mask, maskedOf, parseMethod, paymentLines, sortCode } from "../lib/payment.mjs";
+import { abaValid, bicValid, ibanValid, mask, maskedOf, parseMethod, paymentLines, previewOf, sortCode } from "../lib/payment.mjs";
 import { Invalid } from "../lib/book.mjs";
 import { typesFor } from "../site/ws/paytypes.js";
 
@@ -149,21 +149,35 @@ test("changing a method: a field sent back masked keeps its value; a new one rep
   refused(() => parseMethod({ holder: null }, { old }), /needs holder/);
 });
 
-test("the invoice's lines for each kind, in English, French and Spanish, with the full values", () => {
-  const eft = { type: "eft", country: "CA", institution: "999", transit: "12345", account: "1234567053", holder: "Jordan Sample" };
-  assert.deepEqual(paymentLines(eft, "en-CA"), { title: "Direct deposit (EFT)", lines: [{ text: "Institution 999 · Transit 12345 · Account 1234567053" }, { label: "Account holder: ", text: "Jordan Sample" }] });
-  assert.deepEqual(paymentLines(eft, "fr-CA").title, "Dépôt direct (TEF)");
-  assert.deepEqual(paymentLines(eft, "fr-CA").lines[0].text, "Institution 999 · Transit 12345 · Compte 1234567053");
-  assert.deepEqual(paymentLines(eft, "es-MX").lines[1], { label: "Titular de la cuenta: ", text: "Jordan Sample" });
+test("the invoice's lines for each kind, in English, French and Spanish, with the full values: a bank's as labelled rows", () => {
+  const eft = { type: "eft", country: "CA", institution: "004", transit: "12345", account: "1234567053", holder: "Jordan Sample" };
+  // Like the owner's invoice: the method, the holder, the bank (from its institution number), then the numbers.
+  assert.deepEqual(paymentLines(eft, "en-CA"), { title: null, table: true, lines: [
+    { label: "Payment method", text: "Direct deposit (EFT)" }, { label: "Account holder", text: "Jordan Sample" }, { label: "Bank", text: "TD Canada Trust" },
+    { label: "Institution no.", text: "004" }, { label: "Transit no.", text: "12345" }, { label: "Account no.", text: "1234567053" }] });
+  assert.deepEqual(paymentLines(eft, "fr-CA").lines.map((l) => l.label), ["Mode de paiement", "Titulaire du compte", "Banque", "N° d’institution", "N° de transit", "N° de compte"]);
+  assert.deepEqual(paymentLines(eft, "fr-CA").lines[0].text, "Dépôt direct (TEF)");
+  assert.deepEqual(paymentLines(eft, "es-MX").lines[1], { label: "Titular de la cuenta", text: "Jordan Sample" });
+  assert.equal(paymentLines({ ...eft, institution: "999" }, "en-CA").lines.find((l) => l.label === "Bank"), undefined, "an institution it doesn't know: no bank row");
   assert.deepEqual(paymentLines({ type: "etransfer", email: "pay@example.com" }, "en-CA"), { title: null, lines: [{ label: "Interac e-Transfer: ", text: "pay@example.com", strong: true }] });
   assert.deepEqual(paymentLines({ type: "zelle", phone: "5550100142" }, "en-US").lines, [{ label: "Zelle: ", text: "555-010-0142", strong: true }]);
-  assert.deepEqual(paymentLines({ type: "ach", routing: "999999992", account: "123456789", accountType: "savings", holder: "Jo" }, "en-US").lines[0].text, "Routing 999999992 · Account 123456789 (savings)");
-  assert.deepEqual(paymentLines({ type: "ach", routing: "999999992", account: "123456789", accountType: "checking", holder: "Jo" }, "es-ES").lines[0].text, "Ruta (ABA) 999999992 · Cuenta 123456789 (corriente)");
-  assert.deepEqual(paymentLines({ type: "iban", iban: "DE89370400440532013000", bic: "FAKEDEX1XXX", holder: "Jo" }, "en-CA").lines[0].text, "IBAN DE89 3704 0044 0532 0130 00 · BIC FAKEDEX1XXX");
-  assert.deepEqual(paymentLines({ type: "uk", sortCode: "12-34-56", account: "12345678", holder: "Jo" }, "en-GB").lines[0].text, "Sort code 12-34-56 · Account 12345678");
+  const rows = (m, locale) => paymentLines(m, locale).lines.map((l) => [l.label, l.text]);
+  assert.deepEqual(rows({ type: "ach", routing: "999999992", account: "123456789", accountType: "savings", holder: "Jo" }, "en-US"), [["Payment method", "ACH transfer"], ["Account holder", "Jo"], ["Routing no.", "999999992"], ["Account no.", "123456789 (savings)"]]);
+  assert.deepEqual(rows({ type: "ach", routing: "999999992", account: "123456789", accountType: "checking", holder: "Jo" }, "es-ES").slice(2), [["N.º de ruta (ABA)", "999999992"], ["N.º de cuenta", "123456789 (corriente)"]]);
+  assert.deepEqual(rows({ type: "iban", iban: "DE89370400440532013000", bic: "FAKEDEX1XXX", holder: "Jo" }, "en-CA"), [["Payment method", "Bank transfer"], ["Account holder", "Jo"], ["IBAN", "DE89 3704 0044 0532 0130 00"], ["BIC", "FAKEDEX1XXX"]]);
+  assert.deepEqual(rows({ type: "uk", sortCode: "12-34-56", account: "12345678", holder: "Jo" }, "en-GB"), [["Payment method", "Bank transfer"], ["Account holder", "Jo"], ["Sort code", "12-34-56"], ["Account no.", "12345678"]]);
+  assert.deepEqual(rows({ type: "wire", routing: "999999992", account: "1234", bankName: "Sample Bank" }, "en-US"), [["Payment method", "Wire transfer"], ["Bank", "Sample Bank"], ["Routing no.", "999999992"], ["Account no.", "1234"]]);
   assert.deepEqual(paymentLines({ type: "link", url: "https://buy.stripe.com/test_0" }, "en-CA"), { title: null, lines: [{ label: "Pay online: ", text: "https://buy.stripe.com/test_0", url: "https://buy.stripe.com/test_0", strong: true }] });
   assert.deepEqual(paymentLines({ type: "link", url: "https://buy.stripe.com/test_0" }, "fr-CA").lines[0].label, "Payer en ligne : ");
   assert.deepEqual(paymentLines({ type: "link", url: "https://buy.stripe.com/test_0" }, "es-ES").lines[0].label, "Pagar en línea: ");
-  assert.deepEqual(paymentLines({ type: "intlwire", bic: "FAKEJPX1", account: "1234", bankName: "Sample Bank", bankAddress: "1 Sample St" }, "en-CA"), { title: "International wire transfer", lines: [{ text: "SWIFT/BIC FAKEJPX1 · Account 1234" }, { label: "Bank: ", text: "Sample Bank, 1 Sample St" }] });
+  assert.deepEqual(rows({ type: "intlwire", bic: "FAKEJPX1", account: "1234", bankName: "Sample Bank", bankAddress: "1 Sample St" }, "en-CA"), [["Payment method", "International wire transfer"], ["Bank", "Sample Bank, 1 Sample St"], ["SWIFT/BIC", "FAKEJPX1"], ["Account no.", "1234"]]);
   assert.deepEqual(paymentLines({ type: "other", text: "Cheque to\nSample Consulting" }, "en-CA"), { title: null, lines: [{ text: "Cheque to" }, { text: "Sample Consulting" }] });
+});
+
+test("a preview's methods: every sensitive value masked to its last characters, but the holder (your name, in From too); the bank's name kept", () => {
+  const eft = { id: "p1", type: "eft", country: "CA", institution: "004", transit: "12345", account: "1234567053", holder: "Jordan Sample" };
+  const shown = paymentLines(previewOf(eft), "en-CA").lines.map((l) => [l.label, l.text]);
+  assert.deepEqual(shown, [["Payment method", "Direct deposit (EFT)"], ["Account holder", "Jordan Sample"], ["Bank", "TD Canada Trust"], ["Institution no.", "•••"], ["Transit no.", "•••"], ["Account no.", "•••053"]]);
+  assert.doesNotMatch(JSON.stringify(previewOf({ type: "iban", iban: "DE89370400440532013000", bic: "FAKEDEX1XXX", holder: "Jo" })), /DE893704|0532013/);
+  assert.deepEqual(previewOf({ type: "etransfer", email: "pay@example.com" }), { type: "etransfer", email: "•••com" });
 });

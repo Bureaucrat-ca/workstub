@@ -638,7 +638,7 @@ for (const w of WIDTHS) {
   // method's form), printed in full on the invoice's PDF. Then, signed in more than 5 minutes ago,
   // removing it asks to sign in again (Google) and then goes through.
   // Skipped at 1280 px: it ran the file past its 90 s timeout on CI (run 49955924618, 1e9be2e); owner's rule.
-  test(`${w} px: a payment method: added, chosen for a client, masked after a reload, in full on the invoice; an old sign-in asked again`, { skip: w === 1280 && "timed out on CI" }, async () => {
+  test(`${w} px: a payment method: added, chosen for a client, masked after a reload and in the preview; an old sign-in asked again`, { skip: w === 1280 && "timed out on CI" }, async () => {
     const account = { 390: "1234567053", 1280: "7654321088" }[w], label = `Payroll ${w}`;
     const p = await newPage({ width: w });
     await p.goto(server.url + "/contact");
@@ -672,7 +672,7 @@ for (const w of WIDTHS) {
     assert.ok(!(await p.content()).includes(account), "the full number is nowhere on the page");
     await p.click("#pay-cancel");
 
-    // The invoice's PDF (the preview's file: nothing is made) has the numbers in full.
+    // The preview's PDF (nothing is made): the rows as the invoice will have them, the numbers masked.
     await at(p, "#make");
     await p.selectOption("#m-client", "Alderbrook");
     await p.waitForSelector("#m-pdf:not([hidden])");
@@ -680,7 +680,10 @@ for (const w of WIDTHS) {
     const download = p.waitForEvent("download");
     await p.click("#m-pdf");
     const text = execFileSync("pdftotext", [await (await download).path(), "-"], { encoding: "utf8" }).replace(/\s+/g, " ");
-    assert.ok(text.includes(`PAYMENT Direct deposit (EFT) Institution 999 · Transit 12345 · Account ${account} Account holder: Jordan Sample`), text);
+    // (pdftotext reads the labels' column, then the values')
+    assert.ok(text.includes("PAYMENT DETAILS Payment method Account holder Institution no. Transit no. Account no."), text);
+    assert.ok(text.includes(`Direct deposit (EFT) Jordan Sample ••• ••• •••${account.slice(-3)}`), text);
+    assert.ok(!text.includes(account), "not the full number");
 
     // Signed in 6 minutes ago: removing it asks to sign in again, then goes through.
     await server.advance(6 * 60_000);

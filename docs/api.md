@@ -603,7 +603,8 @@ summary without `lines`, plus `files`, each document's file (`name`, `type`, `da
 
 - With Workstub Professional, exactly the file Make produces: the invoice's number (its own when
   it was made before, else the next one), dates, wording and footer. Only the proof is missing; it
-  is added when the document is made. Names end in `-preview`.
+  is added when the document is made. Payment details are masked to their last characters
+  (`•••053`): the full values are only in the made invoice. Names end in `-preview`.
 - Without it, each document as a PDF marked PREVIEW on every page (the timesheet too), with the
   invoice number it would get and no proof. Not valid as an invoice.
 

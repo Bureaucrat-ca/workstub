@@ -408,7 +408,7 @@ number, and the latest one counts.
 
 Invoiced work can't change: `PATCH` of its `hours`, `description`, `billable` or `client` (or the
 `client` of a session with any day on an invoice), and `DELETE` of an invoiced manual entry,
-answer `409` "This work is on invoice 2026-1201."
+answer `409` "This work is on invoice 2026-004."
 
 ### POST /v1/entries
 
@@ -633,26 +633,26 @@ base64-encoded:
     "subtotal": 250,
     "taxes": [{ "name": "HST", "rate": 13, "amount": 32.5 }],
     "total": 282.5,
-    "number": "2026-1201",
+    "number": "2026-004",
     "files": [
       "timesheet-Northwind-2026-12-01.xlsx",
-      "invoice-2026-1201.pdf",
-      "invoice-2026-1201.json"
+      "invoice-2026-004.pdf",
+      "invoice-2026-004.json"
     ],
     "sent": { "to": "lena@example.com", "at": "2026-12-31T22:04:11.512Z" }
   },
   "alreadyInvoiced": 0,
   "files": [
     { "name": "timesheet-Northwind-2026-12-01.xlsx", "type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "data": "UEsDBBQ…" },
-    { "name": "invoice-2026-1201.pdf", "type": "application/pdf", "data": "JVBERi0…" },
-    { "name": "invoice-2026-1201.json", "type": "application/json", "data": "ewogICJ…" }
+    { "name": "invoice-2026-004.pdf", "type": "application/pdf", "data": "JVBERi0…" },
+    { "name": "invoice-2026-004.json", "type": "application/json", "data": "ewogICJ…" }
   ]
 }
 ```
 
-- `number` is the invoice number: the year and month of `from`, then which of that month's invoices
-  it is (`2026-1201`, `2026-1202`), or `null` without an invoice. Making the same client and range
-  again reuses its number.
+- `number` is the invoice number: the year it was made in, then which of that year's invoices it
+  is (`2026-001`, `2026-002`; `2027-001` in January), or `null` without an invoice. Making the same
+  client and range again reuses its number.
 - The `.xlsx` and PDFs carry Workstub's proof: a signature and an RFC 3161 timestamp, checked at
   workstub.dev/verify. It shows the file is unchanged since then. It does not show the work was
   correct, the hours were justified, or that all work was recorded.

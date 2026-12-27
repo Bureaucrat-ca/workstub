@@ -178,7 +178,7 @@ for (const [width, colorScheme] of [[320, "light"], [1280, "dark"]]) {
     const shown = previewed(p);
     await p.goto(url + "#make");
     const file = (await shown).files[0];
-    assert.match(file.name, /^invoice-\d{4}-\d{4}-preview\.pdf$/, "its number, as Make will give it");
+    assert.match(file.name, /^invoice-\d{4}-\d{3}-preview\.pdf$/, "its number, as Make will give it");
     await drawn(p, pagesOf(file));
     const fit = await p.evaluate(() => { const b = document.querySelector("#m-pages"), c = b.querySelector("canvas"); return { box: b.clientWidth, canvas: c.getBoundingClientRect().width, bg: getComputedStyle(c).backgroundColor, ratio: c.height / c.width }; });
     assert.ok(Math.abs(fit.canvas - fit.box) <= 2, `the page fits its column: ${JSON.stringify(fit)}`);

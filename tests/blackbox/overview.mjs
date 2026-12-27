@@ -203,7 +203,7 @@ test("the Overview answers in order: the summary, what to do, then the week, cli
   // Analytics from the clients' heading; recent documents open the document.
   assert.equal(await p.getAttribute("#o-clients .shead a", "href"), "#overview/analytics/clients");
   const doc = p.locator("#o-docs li a").first();
-  assert.match(await doc.textContent(), /Invoice \d{4}-\d{2}01[\s\S]*Fernhill Dental[\s\S]*\$137\.50 CAD/);
+  assert.match(await doc.textContent(), /Invoice \d{4}-001[\s\S]*Fernhill Dental[\s\S]*\$137\.50 CAD/);
   await doc.click();
   await p.waitForFunction(() => location.hash.startsWith("#documents/") && document.querySelector("#d-rows tr.hl"));
   await go(p, "overview");

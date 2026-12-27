@@ -82,8 +82,8 @@ test("on the billing day: one email to the owner, the two documents, the total i
   assert.equal(m.to, EMAIL, "only to the owner, whatever old settings said");
   assert.equal(m.cc, undefined);
   assert.equal(m.subject, "Acme · December · $800.00");
-  assert.deepEqual(m.attachments.map((a) => a.name.replace(/\d{4}-\d{4}/, "N")).sort(), ["invoice-N.pdf", "timesheet-Acme-2026-12-01.xlsx"], "the two documents: no work report");
-  assert.match(m.text, /^Attached: invoice \d{4}-\d{4} and timesheet, Dec 1 to Dec 31\.$/m);
+  assert.deepEqual(m.attachments.map((a) => a.name.replace(/\d{4}-\d{3}/, "N")).sort(), ["invoice-N.pdf", "timesheet-Acme-2026-12-01.xlsx"], "the two documents: no work report");
+  assert.match(m.text, /^Attached: invoice \d{4}-\d{3} and timesheet, Dec 1 to Dec 31\.$/m);
   assert.doesNotMatch(m.text + m.html, /report/i);
   assert.match(m.text, /\$800\.00/);
   assert.match(m.text, /8 hours/);
@@ -112,18 +112,18 @@ test("work already on another invoice is left out of the cycle's documents; rese
   const call = api(rec.book(EMAIL), { now: () => new Date("2026-12-02T15:00:00Z") });
   const early = await call("POST", "/v1/documents", {}, { client: "Acme", from: "2026-12-01", to: "2026-12-01" });
   assert.equal(early.status, 200, JSON.stringify(early.body));
-  assert.equal(early.body.document.number, "2026-1201");
+  assert.equal(early.body.document.number, "2026-001");
   await run("2027-01-01T13:00:00Z");
   assert.equal(mails.length, 1);
-  assert.equal(mails[0].subject, "Acme · December · $500.00", "Dec 1 is on 2026-1201");
-  // Numbered by the month it bills, not the day it was made (January 1).
-  assert.deepEqual(mails[0].attachments.map((x) => x.name).filter((n) => n.startsWith("invoice")), ["invoice-2026-1202.pdf"], "the next number, not one given already");
+  assert.equal(mails[0].subject, "Acme · December · $500.00", "Dec 1 is on 2026-001");
+  // Made on January 1: the new year's first.
+  assert.deepEqual(mails[0].attachments.map((x) => x.name).filter((n) => n.startsWith("invoice")), ["invoice-2027-001.pdf"], "the new year's first, not one given already");
   const d = (await acct()).documents.at(-1);
   assert.deepEqual(d.entries, ["claude-code-b|2026-12-09"]);
-  assert.equal(d.number, "2026-1202");
+  assert.equal(d.number, "2027-001");
   // Resent from the app: the same invoice, its own work, the other still left out.
   const again = await call("POST", "/v1/documents", {}, { client: "Acme", from: "2026-12-01", to: "2026-12-31" });
-  assert.equal(again.body.document.number, "2026-1202");
+  assert.equal(again.body.document.number, "2027-001");
   assert.deepEqual([again.body.document.entries, again.body.alreadyInvoiced], [["claude-code-b|2026-12-09"], 1]);
 });
 

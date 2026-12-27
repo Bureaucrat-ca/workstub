@@ -88,7 +88,7 @@ test("a freelancer records work, syncs on a free account, starts Professional, g
   assert.deepEqual(preview.files.map((f) => f.name.replace(/-northwind.*/, "")).sort(), ["invoice-preview", "timesheet-preview"]);
   const previewPdf = Buffer.from(preview.files.find((f) => f.name.startsWith("invoice")).data, "base64");
   const previewText = execFileSync("pdftotext", ["-", "-"], { input: previewPdf }).toString();
-  assert.match(previewText, /\d{4}-\d{2}01\b/, "the number it would get");
+  assert.match(previewText, /\d{4}-001\b/, "the number it would get");
   assert.match(previewText, /Preview — not a valid invoice\. Upgrade to Workstub Professional to issue it\./);
   assert.equal((await checkSeal(previewPdf, server.pub)).status, "none", "a preview carries no proof");
   assert.equal((await ok(api("GET", "/v1/documents"))).documents.length, 0, "a preview isn't kept");

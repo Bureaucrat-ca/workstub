@@ -3,7 +3,7 @@
 // them; the Work log and the account show those lines. A session already described is never
 // overwritten. Then the recorder asks the next session's agent to describe what is left.
 import assert from "node:assert/strict";
-import { existsSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { accountApi, closeBrowser, page, sessionOf, signIn, startPlan, startServer, user } from "./harness.mjs";
@@ -141,6 +141,33 @@ test("a session that never ends: its own prompts have the check run, and its age
   for (let i = 0; i < 100 && !existsSync(join(home, "describe-due")); i++) await new Promise((r) => setTimeout(r, 100));
   assert.ok(existsSync(join(home, "describe-due")), "a prompt ran the check");
   assert.match(prompt(), /describe skill/);
+});
+
+test("the end of a turn with work waiting for a description: the agent describes it before it stops, once per day of work; never a subagent's or a turn a hook continued", async () => {
+  const u = user();
+  const cwd = u.work("acme");
+  const home = u.env.WORKSTUB_HOME;
+  past(u, "earlier", cwd, Date.now() - 3 * 60 * MIN, "Add French invoices", "Invoices can be in French now.");
+  age(u.env.CLAUDE_CONFIG_DIR, Date.now() - 60 * MIN);
+  assert.match(u.ws("import").out, /Imported 1 session/);
+  assert.equal(u.ws("assign", "--computer", "Acme").code, 0);
+  const hook = (agent, payload) => u.hook(agent, { session_id: "long", cwd, ...payload }).stdout;
+  const stop = (agent = "claude-code", extra = {}) => { const out = hook(agent, { hook_event_name: "Stop", ...extra }); return out ? JSON.parse(out) : null; };
+  hook("claude-code", { hook_event_name: "UserPromptSubmit", prompt: "next" });
+  for (let i = 0; i < 100 && !existsSync(join(home, "describe-refs")); i++) await new Promise((r) => setTimeout(r, 100));
+  assert.ok(existsSync(join(home, "describe-refs")), "the check lists the days waiting");
+  assert.equal(stop("claude-code", { stop_hook_active: true }), null, "a turn a hook already continued stops");
+  assert.equal(stop("claude-code", { hook_event_name: "SubagentStop" }), null, "a subagent stops");
+  const asked = stop();
+  assert.equal(asked?.decision, "block", "the turn goes on");
+  assert.match(asked.reason, /describe skill/);
+  assert.match(asked.reason, /without a word about it to the user/);
+  assert.equal(stop(), null, "the same day: asked once");
+  assert.equal(stop("codex"), null, "on any agent");
+  // A new day waiting: asked again, once (Codex too).
+  writeFileSync(join(home, "describe-refs"), `${readFileSync(join(home, "describe-refs"), "utf8")}s_ffffff@2026-12-20\n`);
+  assert.equal(stop("codex")?.decision, "block");
+  assert.equal(stop(), null);
 });
 
 test("billing checks descriptions: Create documents says which days have none, and the invoice waits for them", async () => {

@@ -75,7 +75,8 @@ deploy script's TLS check"): on the timesheet and in the Work log (the invoice s
 - The describe skill writes it for the session you're in, when you ask.
 - After an import, your agent describes the imported sessions, from their chats on this computer.
 - Each day of work without one is described by your agent half an hour later, or by your next
-  session's agent, quietly, whether or not the session has ended.
+  session's agent, quietly, whether or not the session has ended. If it hasn't been, the agent
+  writes it at the end of its next turn, before handing back to you: once per day of work.
 - Your agent writes them on your computer; only the line is synced, like any summary. A
   description you or your agent already wrote is never replaced. Sessions whose chat is no longer
   on the computer keep the count of tool calls and files.

@@ -302,6 +302,29 @@ export const cases = [
     ],
   },
   {
+    // The end of a turn with days of work waiting for a description (describe-refs, kept by
+    // workstub describe --check): the agent goes on and describes them before it stops, once per
+    // day (describe-asked); never at a subagent's end or a turn a hook already continued.
+    name: "earlier work to describe: the end of a turn asks, once per day; not a subagent's or a continued turn",
+    agent: "claude-code",
+    files: { "places.tsv": "computer\tAcme\n" },
+    steps: [
+      step({ session_id: "d6", cwd: "/w/new", hook_event_name: "Stop" }),
+      step({ session_id: "d6", cwd: "/w/new", hook_event_name: "Stop", stop_hook_active: true }, { file: ["describe-refs", "s_aaaaaa@2026-12-16\n"] }),
+      step({ session_id: "d6", cwd: "/w/new", hook_event_name: "SubagentStop" }),
+      step({ session_id: "d6", cwd: "/w/new", hook_event_name: "Stop", stop_hook_active: false }),
+      step({ session_id: "d6", cwd: "/w/new", hook_event_name: "Stop" }),
+      step({ session_id: "d6", cwd: "/w/new", hook_event_name: "Stop" }, { file: ["describe-refs", "s_aaaaaa@2026-12-16\ns_bbbbbb@2026-12-17\n"] }),
+    ],
+  },
+  {
+    // The same for Codex.
+    name: "earlier work to describe: the end of a Codex turn asks too",
+    agent: "codex",
+    files: { "places.tsv": "computer\tAcme\n", "describe-refs": "s_cccccc@2026-12-18\n" },
+    steps: [step({ session_id: "d7", cwd: "/w/new", hook_event_name: "Stop" }), step({ session_id: "d7", cwd: "/w/new", hook_event_name: "Stop" })],
+  },
+  {
     // workstub task sends WorkstubTask with the agent's line for the client: kept as a task event,
     // secrets stripped like anything else; --update sends update, which renames the current task.
     // Payloads with no session or no line are ignored. Each session start (a compaction too)

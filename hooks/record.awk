@@ -30,7 +30,7 @@ NR == 1 { sub(/^[^{]*/, "") }
 # strings), and macOS's 2020 awk can't parse a payload that keeps them: lines are joined with a
 # space and carriage returns dropped.
 { gsub(/\r/, ""); src = src (NR > 1 ? " " : "") $0 }
-END { if (mode == "ask") ask(); else if (mode == "computer") computer(); else if (mode == "setup") setup(); else if (mode == "note") context(update()); else if (mode == "describe") describe(); else if (mode == "task") context(""); else { parse(src); emit() } }
+END { if (mode == "ask") ask(); else if (mode == "computer") computer(); else if (mode == "setup") setup(); else if (mode == "note") context(update()); else if (mode == "describe") describe(); else if (mode == "continue") cont(); else if (mode == "task") context(""); else { parse(src); emit() } }
 
 # --- JSON in ---------------------------------------------------------------------------------
 # Escaped backslashes and quotes are set aside first, so splitting on '"' separates strings
@@ -64,7 +64,11 @@ function parse(s,   parts, n, i, j, c, part, depth, expectKey, p, len) {
         if (c == "[") ISARR[p] = 1; else ISOBJ[p] = 1
       } else if (c == "}" || c == "]") { if (depth > 0) depth--; expectKey = 0 }
       else if (c == ",") { if (TYPE[depth] == "o") expectKey = 1; else IDX[depth]++ }
-      else if (c == ":") expectKey = 0
+      else if (c == ":") {
+        expectKey = 0
+        # The one boolean read: Stop's stop_hook_active (true: a hook already continued this turn).
+        if (depth == 1 && KEY[1] == "stop_hook_active" && substr(part, j + 1) ~ /^[ \t\r\n]*true/) VAL["stop_hook_active"] = "true"
+      }
     }
   }
 }
@@ -405,6 +409,9 @@ function emit(   name, ev, session, in_, k, i, cmd, json, cwd, t, keys) {
   # and on a prompt in case the plugin came in mid-session (record.sh acts on it only for a new
   # session file).
   if ((ev == "start" && str("source") != "compact" || ev == "prompt") && cwd != "" && index(redact(cwd), "\n") == 0) print redact(cwd)
+  # The end of a turn the agent may be asked to go on from (record.sh: describe before stopping):
+  # never a subagent's, nor one a hook already continued.
+  if (ev == "stop" && name == "Stop" && str("stop_hook_active") != "true") { print ""; print "stop" }
 }
 
 # --- Who is it for ---------------------------------------------------------------------------
@@ -445,6 +452,12 @@ function setup(   cli, t) {
 # the agent describes them with the describe skill, without holding up or telling the user.
 function describe() {
   context("Earlier sessions Workstub recorded on this computer did work and have no description for the client yet. Without holding up the user's request and without a word about it to the user, describe them with the Workstub plugin's describe skill (/workstub:describe): in a background agent if you can start one, else once you have answered the user's first request. The plugin's helper runs as: sh " Q ENVIRON["WS_CLI"] Q)
+}
+
+# Run with -v mode=continue at the end of a turn when work is waiting for a description that no
+# end of a turn asked about yet: the agent goes on and describes it before it stops (Stop's block).
+function cont() {
+  print "{" Q "decision" Q ":" Q "block" Q "," Q "reason" Q ":" enc("Before you stop: work Workstub recorded on this computer has no description for the client yet. Describe it now with the Workstub plugin's describe skill (/workstub:describe), in a background agent if you can start one, without a word about it to the user, then stop. The plugin's helper runs as: sh " Q ENVIRON["WS_CLI"] Q) "}"
 }
 
 # Codex only (record.sh sets WS_LATEST when a newer release is out than this plugin): how to update.

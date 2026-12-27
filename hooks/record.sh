@@ -152,6 +152,17 @@ if [ -n "$later" ]; then
   WS_CLI=$(cd "$dir/.." && pwd)/bin/workstub LC_ALL=C awk -v mode=describe -f "$dir/record.awk" </dev/null 2>/dev/null
 fi
 
+# The end of a turn (record.awk says "stop": never a subagent's, nor one a hook already continued)
+# with work waiting for a description that no end of a turn asked about yet (describe-refs, kept by
+# workstub describe --check; describe-asked, those asked): the agent goes on and describes it before
+# it stops. Once per day of work, whatever the agent does.
+if [ "$(printf '%s\n' "$out" | sed -n 4p)" = stop ] && [ -f "$home/setup-done" ] && [ -s "$home/describe-refs" ] &&
+  { cat "$home/describe-asked" 2>/dev/null; echo --; cat "$home/describe-refs" 2>/dev/null; } |
+  LC_ALL=C awk 'f { if (!($0 in a)) { n = 1; exit } next } $0 == "--" { f = 1; next } { a[$0] = 1 } END { exit !n }'; then
+  cat "$home/describe-refs" >> "$home/describe-asked" 2>/dev/null
+  WS_CLI=$(cd "$dir/.." && pwd)/bin/workstub LC_ALL=C awk -v mode=continue -f "$dir/record.awk" </dev/null 2>/dev/null
+fi
+
 # When a session starts, ends or is given a prompt (a session may never end), at most once a
 # minute, the helper checks in the background whether work is waiting for a description
 # (workstub describe --check keeps describe-due).

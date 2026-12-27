@@ -34,7 +34,7 @@ If the session-start note gave the helper's command, use that one.
    A line it refuses says why: write that one again and save it alone. A day already described is
    kept as it is: never try to replace it.
 4. Run `describe` again for the next batch, until it says "Nothing to describe". When the
-   session-start note sent you here, stop after 3 batches; the rest wait for a later session.
+   session-start note or the end of a turn sent you here, stop after 3 batches; the rest wait for a later session.
 
 ## This session, when the user asks
 

@@ -183,7 +183,7 @@ ${pre('workstub task "Fix tax rounding"')}
 <p>Each session that did billable work says what it did in one line ("Fixed the deploy script's TLS check"). Work before a session's first task is described this way too.</p>
 <ul>
 <li>The describe skill (<code>/workstub:describe</code>) writes it for the session you're in.</li>
-<li>A session that ends without one is described by your next session's agent, quietly.</li>
+<li>A day of work without one is described by your agent, quietly: half an hour later, or at the end of its next turn, before it hands back to you.</li>
 <li>After an import, your agent describes the imported sessions from their chats on this computer.</li>
 </ul>
 <p>Descriptions are written on your computer; only the line is synced. A description you or your agent already wrote is never replaced.</p>`,

@@ -101,7 +101,7 @@ function clientForm(c, methods = []) {
   const form = el("form", { className: "box" },
     sec("On the invoice", el("div", { className: "fields" },
       field("legalName", "Legal name (Bill to)", { maxLength: 200, placeholder: c.name }),
-      field("email", "Email (on the invoice)", { type: "email" }),
+      field("email", "Email (on the invoice)", { type: "email", autocomplete: "off" }), // the client's: never your own, filled in by the browser
       field("contact", "Contact (Attn)", { maxLength: 120 }),
       field("taxId", "Tax ID"),
       address.box)),

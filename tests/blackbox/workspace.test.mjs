@@ -202,6 +202,8 @@ test("clients: a whole row opens the client; changes not saved are asked about b
   await at(p, "/app#clients");
   await p.locator("#c-rows tr", { hasText: "Alderbrook" }).locator("b").click();
   await p.waitForFunction(() => location.hash === "#clients/Alderbrook" && document.querySelector("#cl-rate"));
+  // The client's email is the client's: the browser never fills in yours.
+  assert.equal(await p.getAttribute("#cl-email", "autocomplete"), "off");
   await p.fill("#cl-rate", "125");
   const asked = [];
   p.once("dialog", (d) => { asked.push(d.message()); d.dismiss(); });

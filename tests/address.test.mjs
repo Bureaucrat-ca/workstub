@@ -4,7 +4,7 @@
 // (legacy), printed as typed, never lost.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addressLines, addressOf, checkAddress, fromText, typedLines } from "../lib/address.mjs";
+import { addressLines, addressOf, phoneLine, checkAddress, fromText, typedLines } from "../lib/address.mjs";
 
 const fail = (m) => { throw new Error(m); };
 const check = (v) => checkAddress(v, fail);
@@ -101,4 +101,10 @@ test("typed lines: kept as typed; one line with commas split into the street, th
   assert.deepEqual(typedLines("3 Example Dr, Ottawa, ON"), ["3 Example Dr", "Ottawa, ON"]);
   assert.deepEqual(typedLines("3 Example Dr Ottawa ON"), ["3 Example Dr Ottawa ON"]);
   assert.deepEqual(typedLines(""), []);
+});
+
+test("a phone as an invoice prints it: North American numbers +1 613-555-0100, any other as typed", () => {
+  for (const typed of ["+16135550100", "+1 (613) 555-0100", "1 613 555 0100", "+1.613.555.0100"]) assert.equal(phoneLine(typed), "+1 613-555-0100", typed);
+  assert.equal(phoneLine("613 555 0100"), "613-555-0100", "no country given: none added");
+  for (const other of ["+44 20 7946 0958", "+33 1 23 45 67 89", "ext. 12", "", null]) assert.equal(phoneLine(other), other ?? null, String(other));
 });

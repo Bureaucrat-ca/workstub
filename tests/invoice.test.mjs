@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { buildInvoice, invoicePdf, invoiceText } from "../lib/documents.mjs";
 import { makeDoc } from "../lib/paperwork.mjs";
+import { phoneLine } from "../lib/address.mjs";
 import { periodOf } from "../lib/api.mjs";
 import { formats, t } from "../lib/i18n.mjs";
 
@@ -153,7 +154,9 @@ test("your email once, wherever it comes from", () => {
   for (const [why, out] of Object.entries(cases)) assert.equal(count(pdfText(pdfOf(out)), EMAIL), 1, why);
   // The phone and a registration typed in the address too: once.
   const text = pdfText(pdfOf(invoice({ settings: { ...me, address: `3 Example Dr\n+1 613 555 0100\nGST/HST: 123456789 RT0001` } })));
-  assert.equal(count(text, "+1 613 555 0100"), 1);
+  assert.equal(count(text, "+1 613 555 0100") + count(text, "+1 613-555-0100"), 1, "the same number once, however each was typed");
+  // Typed with no spaces: printed like the owner's invoice.
+  assert.ok(pdfText(pdfOf(invoice({ settings: { ...me, phone: "+16135550100" } }))).includes("+1 613-555-0100"));
   assert.equal(count(text, "123456789 RT0001"), 1, "the HST number is with your registrations, not again on the tax's row");
 });
 
@@ -171,7 +174,7 @@ function values(inv, settings, contractorEmail, pages) {
   const v = invoiceText(inv);
   const out = new Map(); // value -> times it may appear
   const add = (s, times = 1) => { if (s) out.set(flat(s), Math.max(out.get(flat(s)) || 0, times)); };
-  for (const s of [settings.email, contractorEmail, inv.to.email, settings.phone, inv.from.name, ...(settings.taxIds || []).map((x) => x.number)]) add(s);
+  for (const s of [settings.email, contractorEmail, inv.to.email, phoneLine(settings.phone), inv.from.name, ...(settings.taxIds || []).map((x) => x.number)]) add(s);
   for (const s of [...v.from.lines, ...v.to.lines]) add(s);
   add(inv.to.name); // in Bill to only
   add(inv.from.name, pages); add(inv.number, pages); // ALLOWED.laterPages

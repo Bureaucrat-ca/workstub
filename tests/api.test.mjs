@@ -532,7 +532,7 @@ describe("the preview is the PDF", () => {
     }
   });
 
-  test("the number: the next one, read only; previewing twice doesn't advance the counter; a remake's preview shows its own", async () => {
+  test("the number: year, month, then that month's count, read only; previewing twice doesn't advance the counter; a remake's preview shows its own", async () => {
     const call = await proAccount();
     await call("PATCH", "/v1/settings", {}, { name: "Maya Lindqvist" });
     await call("PUT", "/v1/clients/Alderbrook", {}, { rate: 100 });
@@ -542,8 +542,13 @@ describe("the preview is the PDF", () => {
     const made = await call("POST", "/v1/documents", {}, { ...DEC, make: ["invoice"] });
     assert.equal(made.body.document.number, first, "preview, then Make: the same number");
     assert.equal(await numberIn(DEC), first, "made again: its own number");
-    assert.match(first, /^\d{4}-0001$/);
-    assert.equal(await numberIn({ client: "Alderbrook", from: "2027-01-01", to: "2027-01-31" }), first.replace(/0001$/, "0002"), "other dates: the next number");
+    // The year, the month the invoice is for, then which of that month's invoices it is.
+    assert.equal(first, "2026-1201", "the first invoice for December");
+    await call("PUT", "/v1/clients/Birchwood", {}, { feePerYear: 12000 });
+    const other = { client: "Birchwood", from: "2026-12-01", to: "2026-12-31" };
+    assert.equal((await call("POST", "/v1/documents", {}, { ...other, make: ["invoice"] })).body.document.number, "2026-1202", "December's second invoice");
+    assert.equal(await numberIn(other), "2026-1202", "made: kept");
+    assert.equal(await numberIn({ client: "Alderbrook", from: "2027-01-01", to: "2027-01-31" }), "2027-0101", "January: its own count");
   });
 
   test("a free account's preview: marked PREVIEW, with the number it would get, no proof and no footer line", async () => {

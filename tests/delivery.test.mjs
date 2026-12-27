@@ -112,17 +112,18 @@ test("work already on another invoice is left out of the cycle's documents; rese
   const call = api(rec.book(EMAIL), { now: () => new Date("2026-12-02T15:00:00Z") });
   const early = await call("POST", "/v1/documents", {}, { client: "Acme", from: "2026-12-01", to: "2026-12-01" });
   assert.equal(early.status, 200, JSON.stringify(early.body));
-  assert.equal(early.body.document.number, "2026-0001");
+  assert.equal(early.body.document.number, "2026-1201");
   await run("2027-01-01T13:00:00Z");
   assert.equal(mails.length, 1);
-  assert.equal(mails[0].subject, "Acme · December · $500.00", "Dec 1 is on 2026-0001");
-  assert.deepEqual(mails[0].attachments.map((x) => x.name).filter((n) => n.startsWith("invoice")), ["invoice-2027-0002.pdf"], "the next number, not one given already");
+  assert.equal(mails[0].subject, "Acme · December · $500.00", "Dec 1 is on 2026-1201");
+  // Numbered by the month it bills, not the day it was made (January 1).
+  assert.deepEqual(mails[0].attachments.map((x) => x.name).filter((n) => n.startsWith("invoice")), ["invoice-2026-1202.pdf"], "the next number, not one given already");
   const d = (await acct()).documents.at(-1);
   assert.deepEqual(d.entries, ["claude-code-b|2026-12-09"]);
-  assert.equal(d.number, "2027-0002");
+  assert.equal(d.number, "2026-1202");
   // Resent from the app: the same invoice, its own work, the other still left out.
   const again = await call("POST", "/v1/documents", {}, { client: "Acme", from: "2026-12-01", to: "2026-12-31" });
-  assert.equal(again.body.document.number, "2027-0002");
+  assert.equal(again.body.document.number, "2026-1202");
   assert.deepEqual([again.body.document.entries, again.body.alreadyInvoiced], [["claude-code-b|2026-12-09"], 1]);
 });
 

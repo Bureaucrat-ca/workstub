@@ -46,7 +46,7 @@ const make = (doc, extra = {}) => makeDoc({ name: "Northwind", c: client, me: { 
 test("the invoice: who from and to, number, dates and terms, the service period, the period's line with hours × rate, the hours, subtotal, each tax, the total and how to pay", () => {
   const out = make("invoice");
   const text = pdfText(out.files.find(([n]) => n.endsWith(".pdf"))[1]);
-  for (const w of ["Lena Ortiz Consulting", "12 Rue Example", "Gatineau QC J8X 1A1", "+1 613 555 0100", "GST/HST: 123456789 RT0001", "QST: 1234567890 TQ0001",
+  for (const w of ["Lena Ortiz Consulting", "12 Rue Example", "Gatineau QC J8X 1A1", "+1 613-555-0100", "GST/HST: 123456789 RT0001", "QST: 1234567890 TQ0001",
     "INVOICE", "INVOICE NO. 2027-0001", "DATE January 4, 2027", "DUE DATE February 3, 2027", "TERMS Net 30",
     "BILL TO", "Northwind", "Attn: Claire Dubé", "1 Main St", "Ottawa ON K1P 1A1", "ap@northwind.example", "Tax ID: EU123",
     "SERVICE PERIOD December 1, 2026 to December 31, 2026",

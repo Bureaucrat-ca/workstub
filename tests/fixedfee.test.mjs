@@ -245,7 +245,7 @@ test("API: a month's fee is invoiced with no work; days already on an invoice ar
   const made = await call("POST", "/v1/documents", dec);
   assert.equal(made.status, 200, JSON.stringify(made.body));
   assert.deepEqual([made.body.document.subtotal, made.body.document.total, made.body.document.entries], [33333.33, 37666.66, []]);
-  assert.match(made.body.document.number, /^\d{4}-\d{4}$/);
+  assert.match(made.body.document.number, /^\d{4}-\d{3}$/);
   // Days already invoiced: a second invoice over them bills nothing, so there is nothing to make.
   const again = await call("POST", "/v1/documents", { client: "Northwind", from: "2026-12-15", to: "2026-12-31" });
   assert.equal(again.status, 409, JSON.stringify(again.body));

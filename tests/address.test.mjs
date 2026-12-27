@@ -83,16 +83,16 @@ test("read back: fields as they are; one stored as typed, as far as it parses", 
 
 test("printed in the country's order; the country only when it isn't the other party's", () => {
   const ca = { street: "3 Example Dr", unit: "Suite 4", city: "Ottawa", region: "ON", postal: "K1J 6E3", country: "CA" };
-  assert.deepEqual(addressLines(ca, { other: "CA" }), ["3 Example Dr, Suite 4", "Ottawa ON K1J 6E3"]);
-  assert.deepEqual(addressLines({ ...ca, unit: "4" }, { other: "CA" }), ["4-3 Example Dr", "Ottawa ON K1J 6E3"], "Canada Post's unit-street");
-  assert.deepEqual(addressLines(ca, { other: "US" }), ["3 Example Dr, Suite 4", "Ottawa ON K1J 6E3", "Canada"]);
+  assert.deepEqual(addressLines(ca, { other: "CA" }), ["3 Example Dr, Suite 4", "Ottawa, ON K1J 6E3"]);
+  assert.deepEqual(addressLines({ ...ca, unit: "4" }, { other: "CA" }), ["4-3 Example Dr", "Ottawa, ON K1J 6E3"], "Canada Post's unit-street");
+  assert.deepEqual(addressLines(ca, { other: "US" }), ["3 Example Dr, Suite 4", "Ottawa, ON K1J 6E3", "Canada"]);
   const us = { street: "100 Sample Ave", city: "Springfield", region: "IL", postal: "62701", country: "US" };
   assert.deepEqual(addressLines(us, { other: "CA" }), ["100 Sample Ave", "Springfield, IL 62701", "United States"]);
   assert.deepEqual(addressLines(us, { other: "CA", locale: "fr-CA" }).at(-1), "États-Unis", "the country in the document's language");
   assert.deepEqual(addressLines(us, { other: "US" }), ["100 Sample Ave", "Springfield, IL 62701"]);
   assert.deepEqual(addressLines({ street: "Calle Ejemplo 5", city: "Madrid", postal: "28013", country: "ES" }, { other: "CA" }), ["Calle Ejemplo 5", "28013 Madrid", "Spain"]);
   assert.deepEqual(addressLines("12 Rue Example\nSomewhere"), ["12 Rue Example", "Somewhere"], "kept as typed: printed as typed");
-  assert.deepEqual(addressLines("3 Example Dr, Ottawa, ON K1A 0A1", { other: "CA" }), ["3 Example Dr", "Ottawa ON K1A 0A1"], "typed before, parsed: printed like the fields");
+  assert.deepEqual(addressLines("3 Example Dr, Ottawa, ON K1A 0A1", { other: "CA" }), ["3 Example Dr", "Ottawa, ON K1A 0A1"], "typed before, parsed: printed like the fields");
   assert.deepEqual(addressLines(undefined), []);
 });
 

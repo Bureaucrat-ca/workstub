@@ -129,7 +129,7 @@ Sets the fields given; `null` clears one. Returns the settings.
 ### Addresses
 
 Your address and each client's are fields, printed on the invoice in the country's standard order
-("Ottawa ON K1A 0A1" in Canada, "Springfield, IL 62701" in the US), with the country's name only
+("Ottawa, ON K1A 0A1" in Canada, "Springfield, IL 62701" in the US), with the country's name only
 when it isn't the other party's.
 
 | Field | Rules |

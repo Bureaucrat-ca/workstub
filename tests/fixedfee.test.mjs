@@ -92,7 +92,7 @@ test("the invoice of a full month: the fee line with its share, monthly fee and 
   const text = pdfText(out.files.find(([n]) => n.endsWith(".pdf"))[1]);
   for (const w of ["DESCRIPTION", "SHARE", "MONTHLY FEE", "AMOUNT", "Consulting services: backend and ML infrastructure", "engineering", "31/31", "$33,333.33",
     "Subtotal $33,333.33", "HST (13%) $4,333.33", "Total due (CAD) $37,666.66", "Business number: 000000000", "GST/HST: 000000000 RT0001"]) assert.ok(text.includes(w), `missing "${w}"\n${text}`);
-  assert.ok(!text.includes("December 1 to December 31, 2026"), "a fee line covering the service period doesn't repeat its dates");
+  assert.ok(text.includes("December 1 to December 31, 2026"), "the fee line has its dates under it, as on the owner's invoice");
   assert.ok(!text.includes("RATE"), "no rate column");
   for (const w of ["WORK", "Moved the ranking job", "Dec 8, 2026", "Hours"]) assert.ok(!text.includes(w), `no "${w}": the work is on the timesheet\n${text}`);
   assert.deepEqual([out.invoice.subtotal, out.invoice.taxes.map((t) => t.amount), out.invoice.total], [33333.33, [4333.33], 37666.66]);

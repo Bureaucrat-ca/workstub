@@ -52,8 +52,11 @@ test("like the owner's invoice: INVOICE, its facts, From and Bill to, one line f
     "DESCRIPTION HOURS RATE (CAD) AMOUNT (CAD)", "Professional services 8.80 $175.00 $1,540.00",
     "Subtotal $1,540.00", "HST (13%) $200.20", "Total due (CAD) $1,740.20", "Digitally signed and timestamped · Verify at workstub.dev/verify"]) assert.ok(text.includes(w), `missing "${w}"\n${text}`);
   assert.ok(!/\bHours \d/.test(text) && !text.includes("Professional services December"), "one line already says its hours and the facts the period: neither is repeated");
-  // The service period once, in the facts; not again under the line.
+  // The service period in the facts, and under the line, as on the owner's invoice.
   assert.equal(text.split("December 1, 2026 to December 31, 2026").length - 1, 1, text);
+  assert.ok(text.includes("December 1 to December 31, 2026"), `under the line\n${text}`);
+  // The phone labelled, as on the owner's invoice.
+  assert.ok(text.includes("Phone: +1 613-555-0100"), text);
   // The details are the timesheet's: no task, date or DATE column on the invoice.
   for (const w of ["Checkout: retries", "Planning call", "Dec 8, 2026", "DATE DESCRIPTION"]) assert.ok(!text.includes(w), `no "${w}"\n${text}`);
   // What it bills is unchanged: every entry, in the invoice's record (lines), for the proof and duplicates.
@@ -109,16 +112,15 @@ test("dry: no 'added by hand', no summary line, no amount due up top, the curren
   }
 });
 
-test("addresses in the country's order: Canada's \"City ON K1A 0A1\", the US's \"City, ST 12345\"; the country when it isn't the other party's", () => {
+test("addresses in the country's order: Canada's \"City, ON K1A 0A1\" (as the owner writes it), the US's \"City, ST 12345\"; the country when it isn't the other party's", () => {
   const lines = raw(pdfOf(invoice())).split("\n");
   const has = (re) => assert.ok(lines.some((l) => re.test(l)), `${re}\n${lines.join("\n")}`);
   // Typed on one line before the fields: read into them and printed like them.
-  has(/^\s*3 Example Dr\s/); has(/^\s*Ottawa ON K1A 0A1\s/); has(/^\s*Canada\s/);
+  has(/^\s*3 Example Dr\s/); has(/^\s*Ottawa, ON K1A 0A1\s/); has(/^\s*Canada\s/);
   has(/\s100 Sample Ave\s*$/); has(/\sSpringfield, IL 62701\s*$/); has(/\sUnited States\s*$/);
-  assert.ok(!lines.some((l) => /Ottawa, ON/.test(l)));
   // The same country: no country line on either side; a unit number before the street.
   const home = raw(pdfOf(invoice({ c: { ...hourly, address: { street: "1 Main St", unit: "4", city: "Gatineau", region: "QC", postal: "J8X 1A1", country: "CA" } } })));
-  assert.ok(home.includes("4-1 Main St") && home.includes("Gatineau QC J8X 1A1") && !home.includes("Canada"), home);
+  assert.ok(home.includes("4-1 Main St") && home.includes("Gatineau, QC J8X 1A1") && !home.includes("Canada"), home);
   // In French: the country's name too.
   assert.ok(raw(pdfOf(invoice({ c: { ...hourly, locale: "fr-CA" } }))).includes("États-Unis"));
 });
@@ -259,6 +261,7 @@ test("how to pay: none chosen, no PAYMENT block; notes stay as they were, after 
 test("like the owner's invoice: the terms say when it's due, no due date beside them; a numbered company on its own line under the client's name", () => {
   const text = pdfText(pdfOf(invoice({ c: { ...FIXED, dueDays: 30, legalName: "Northwind Ltd (1234567 Ontario Corp.)" } })));
   assert.match(text, /TERMS Net 30/);
+  assert.match(text, /\$33,333\.33\s+December 1 to December 31, 2026|December 1 to December 31, 2026/, "a whole month's fee line has its dates under it");
   assert.doesNotMatch(text, /DUE DATE|February 3, 2027/);
   const lines = execFileSync("pdftotext", ["-layout", "-", "-"], { input: pdfOf(invoice({ c: { ...FIXED, legalName: "Northwind Ltd (1234567 Ontario Corp.)" } })) }).toString().split("\n");
   assert.ok(lines.some((l) => /Northwind Ltd\s*$/.test(l)), "the name alone on its line");

@@ -25,7 +25,7 @@ import { BadSettings, autoUpdateState, checkRelease, setAutoUpdate } from "../li
 import { NotFound, chat as chatOf, findLocal, formatSessions, formatTimeline, listSessions, timeline } from "../lib/review.mjs";
 import { formatChat } from "../lib/chat.mjs";
 import { checkDue, parseDescriptions, saveDescriptions, toDescribe } from "../lib/describe.mjs";
-import { TaskError, recordTask } from "../lib/task.mjs";
+import { TaskError, recordEnd, recordTask } from "../lib/task.mjs";
 
 const HELP = `workstub: the Workstub plugin's helper. Ask your agent for your hours, clients, earnings and
 documents: it uses your account through the MCP server. This helper does what has to run here.
@@ -49,6 +49,7 @@ documents: it uses your account through the MCP server. This helper does what ha
   workstub summary <session|latest> [text | --stdin]   what a session was about, in your words
   workstub task "<line>" [--update]   the task this session starts now, in one line for the client
                                  (--update: a better line for the current task)
+  workstub end                   the user says this session ended now: the time until it goes on isn't counted
   workstub describe [--imported] [--limit N] [--json]   the next sessions with no description, each
                                  with its chat in short, for the agent to describe in one line
   workstub describe --save       saves those lines from stdin, one per session: <id> <description>;
@@ -206,6 +207,12 @@ function task() {
   const update = has("update");
   if (args.length !== 2) fail('usage: workstub task "<what, in words for the client>" [--update]');
   try { recordTask(args[1], { update }); } catch (e) { if (e instanceof TaskError || e instanceof NoHooks) fail(e.message); throw e; }
+}
+
+// The user says the session ended now (lib/task.mjs: recordEnd). Prints nothing when it worked.
+function end() {
+  if (args.length !== 1) fail("usage: workstub end");
+  try { recordEnd(); } catch (e) { if (e instanceof TaskError || e instanceof NoHooks) fail(e.message); throw e; }
 }
 
 // --- Descriptions (lib/describe.mjs, skills/describe): the agent describes sessions nobody did ------
@@ -539,7 +546,7 @@ async function updateCheck() {
   if (!has("quiet")) console.log(latest ? `Latest Workstub release: ${latest}` : "Latest Workstub release: unknown");
 }
 
-const commands = { status, login, logout, sync, import: importCmd, statusline, key, assign: () => betweenSyncs(assignCmd), summary, task, describe, sessions: sessionsCmd, session: sessionCmd, chat: chatCmd, setup, token, autoupdate, "update-check": updateCheck };
+const commands = { status, login, logout, sync, import: importCmd, statusline, key, assign: () => betweenSyncs(assignCmd), summary, task, end, describe, sessions: sessionsCmd, session: sessionCmd, chat: chatCmd, setup, token, autoupdate, "update-check": updateCheck };
 
 if (import.meta.main || import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith("workstub.mjs") || process.argv[1]?.endsWith("/workstub")) {
   const help = args.slice(1).some((a) => a === "-h" || a === "--help");

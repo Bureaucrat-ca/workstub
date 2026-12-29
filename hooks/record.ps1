@@ -555,7 +555,7 @@ function Describe([string]$cli) {
 # When a session starts: one line asking for task lines, with the command that runs the helper
 # here. The same text as record.awk's task().
 $script:Task = ''
-function TaskLine([string]$cli) { return 'On each new task for the user, first run: ' + $cli + ' task "<what, for the client>" (scope changed: task --update "<line>").' }
+function TaskLine([string]$cli) { return 'On each new task for the user, first run: ' + $cli + ' task "<what, for the client>" (scope changed: task --update "<line>"). When the user says the session is over: ' + $cli + ' end.' }
 
 $script:Hook = 'SessionStart'
 # A later prompt asks for task lines again when the session's last task (else its start) is an

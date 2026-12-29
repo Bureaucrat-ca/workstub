@@ -179,6 +179,10 @@ ${pre("Import my sessions from before I installed Workstub.")}
 <p>As your agent starts each task you give it, it names it in one line for the client:</p>
 ${pre('workstub task "Fix tax rounding"')}
 <p>A session can hold several tasks. Each is its own entry per day, with its own line, hours, timesheet line and edits. <code>--update</code> gives the current task a better line when it changes.</p>
+<h2 id="end">Ending a session</h2>
+<p>Tell your agent the session is over, and it ends it there:</p>
+${pre("workstub end")}
+<p>If you come back to the same session later, the time in between isn't counted.</p>
 <h2 id="descriptions">Sessions without a task</h2>
 <p>Each session that did billable work says what it did in one line ("Fixed the deploy script's TLS check"). Work before a session's first task is described this way too.</p>
 <ul>

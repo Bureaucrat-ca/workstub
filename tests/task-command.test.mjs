@@ -88,3 +88,17 @@ test("task lines written while the agent's hooks fire keep the chain whole", asy
   assert.equal(rec.length, 2 + 6 + 3);
   assert.deepEqual(tasks("claude-code-busy").map(([t]) => t).sort(), [...lines].sort());
 });
+
+// workstub end: the user says the session is over. An end event (reason workstub-end) goes through
+// the recorder like a task line; the time after it, until the session's next event, counts nothing.
+test("workstub end: the session ends there; time until its next event isn't counted", async () => {
+  const a = folder("acme");
+  open("claude-code", "cc-end", a);
+  const r = workstub(["end"], { cwd: a, env: { ...env, CLAUDE_CODE_SESSION_ID: "cc-end" } });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout, "");
+  const lines = records()["claude-code-cc-end"];
+  assert.deepEqual([lines.at(-1).ev, lines.at(-1).reason], ["end", "workstub-end"]);
+  assert.ok(verifyChain(lines).ok);
+  assert.notEqual(workstub(["end"], { cwd: a, env }).status, 0, "no session open here any more");
+});

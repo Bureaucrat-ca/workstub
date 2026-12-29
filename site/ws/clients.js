@@ -87,7 +87,9 @@ function clientForm(c, methods = []) {
   rows(unpaidBox, "unpaid", c.unpaid || []);
   const fixed = [field("feePerYear", "Fee per year", { type: "number", min: 0, step: "any" }), field("feeFrom", "Fee from", { type: "date" }), field("feeUntil", "Fee until", { type: "date" }),
     field("hoursPerWeek", "Hours per week", { type: "number", min: 1, max: 80, step: "any", placeholder: "40" }),
-    el("fieldset", { className: "wide" }, el("legend", { textContent: "Unpaid time" }), unpaidBox)];
+    el("fieldset", { className: "wide" }, el("legend", { textContent: "Unpaid time" }), unpaidBox),
+    // Work recorded later in an invoice's dates is billed by it (lib/invoiced.mjs: coveredBy).
+    el("label", { className: "wide" }, el("input", { type: "checkbox", id: id("wholePeriod"), name: "wholePeriod", checked: !!c.wholePeriod }), "Invoice covers its whole period")];
   function showBilling() {
     for (const f of hourly) f.hidden = choice.value !== "hour"; for (const f of fixed) f.hidden = choice.value !== "fixed";
     for (const b of seg.children) b.setAttribute("aria-pressed", String(b.dataset.v === choice.value));
@@ -126,7 +128,7 @@ function clientForm(c, methods = []) {
     const f = form.elements, v = (k) => blankNull(f[k].value.trim());
     // Every field is read; the billing not chosen is cleared.
     const num = (k) => (v(k) == null ? null : Number(v(k)));
-    const hour = { rate: num("rate"), maxHours: num("maxHours") }, fee = { feePerYear: num("feePerYear"), feeFrom: v("feeFrom"), feeUntil: v("feeUntil"), hoursPerWeek: num("hoursPerWeek"), unpaid: readRows(unpaidBox, "unpaid") };
+    const hour = { rate: num("rate"), maxHours: num("maxHours") }, fee = { feePerYear: num("feePerYear"), feeFrom: v("feeFrom"), feeUntil: v("feeUntil"), hoursPerWeek: num("hoursPerWeek"), unpaid: readRows(unpaidBox, "unpaid"), wholePeriod: f.wholePeriod.checked || null };
     const perHour = f.billing.value === "hour";
     const body = {
       ...(perHour ? { ...hour, ...Object.fromEntries(Object.keys(fee).map((k) => [k, null])) } : { ...fee, ...Object.fromEntries(Object.keys(hour).map((k) => [k, null])) }), currency: v("currency")?.toUpperCase() ?? null, email: v("email"), taxId: v("taxId"), address: address.read(),

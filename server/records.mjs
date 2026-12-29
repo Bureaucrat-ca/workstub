@@ -479,7 +479,7 @@ export function records({ store, blobs, mail, now, sign, signProof = sign, signB
     const me = { ...a.config.profile, ...(a.numbers || {}) };
     const { first, last } = daysOf(period);
     const all = await entriesFor(a.email, capFrom(a.config.clients, first), last);
-    return leaveOutInvoiced(listFor({ raw: all, edits: a.config.adjustments, manual: a.config.manual, assignments: a.config.assignments, computers: a.config.computers, documents: a.documents || [], clients: a.config.clients, name, period }), a.documents || [], number ?? numberOf(me, name, period)).list;
+    return leaveOutInvoiced(listFor({ raw: all, edits: a.config.adjustments, manual: a.config.manual, assignments: a.config.assignments, computers: a.config.computers, documents: a.documents || [], clients: a.config.clients, name, period }), a.documents || [], number ?? numberOf(me, name, period), a.config.clients || {}).list;
   }
 
   async function build(a, name, period, number, list) {

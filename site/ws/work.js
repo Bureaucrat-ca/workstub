@@ -259,7 +259,8 @@ function workRow(e, dayHours, at) {
   const client = e.client === false ? "Not client work" : e.client;
   const edit = el("a", { className: "btn btn-sm view", href: `#entry/${enc(e.key)}`, textContent: "View" });
   edit.setAttribute("aria-label", `View ${e.date}: ${e.description || "work"}`);
-  const tr = el("tr", { dataset: { key: e.key }, className: e.invoice ? "" : "go" },
+  const locked = e.invoice && !e.invoice.covered; // covered: billed by an invoice, not on it, so still changed
+  const tr = el("tr", { dataset: { key: e.key }, className: locked ? "" : "go" },
     dayHours == null ? null : el("td", { className: "c-day", textContent: `${day(e.date)} · ${hrs(dayHours)}` }),
     el("td", { className: "nw c-first c-date", textContent: at ?? day(e.date), title: e.date }),
     el("td", { className: "c-work c-wide" }, el("b", { className: "desc", textContent: e.description || "(no description)" }), el("small", { textContent: client }),
@@ -272,9 +273,9 @@ function workRow(e, dayHours, at) {
     el("td", { className: "n c-rec" + (hrsOf(e.recorded, recMs(e)) === hrsOf(e.billable ? e.hours : 0, billMs(e)) ? " same" : ""), textContent: e.kind === "manual" ? "" : hrsOf(e.recorded, recMs(e)), dataset: { label: "Recorded" } }),
     el("td", { className: "n c-billed c-end", textContent: hrsOf(e.billable ? e.hours : 0, billMs(e)) }),
     el("td", { className: "c-src" }, source(e) ? el("span", { className: "badge" + (e.edited.length || e.kind === "manual" ? " good" : ""), textContent: source(e) }) : null),
-    el("td", { className: "c-act c-push" }, e.invoice ? null : edit));
+    el("td", { className: "c-act c-push" }, locked ? null : edit));
   // The whole row opens the entry (View stays, for the keyboard); invoiced work is locked.
-  if (!e.invoice) tr.addEventListener("click", (ev) => { if (!ev.target.closest("a, button, select, input") && !getSelection()?.toString()) location.hash = edit.getAttribute("href"); });
+  if (!locked) tr.addEventListener("click", (ev) => { if (!ev.target.closest("a, button, select, input") && !getSelection()?.toString()) location.hash = edit.getAttribute("href"); });
   return tr;
 }
 

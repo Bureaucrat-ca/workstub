@@ -184,6 +184,7 @@ without `/` or `\`. Returns the client.
 | `feeUntil` | string | `YYYY-MM-DD`: the fee's last day (optional) |
 | `invoiceDescription` | string | up to 400: the invoice line's words, per hour or fixed fee; default "Professional services", in the client's language. `feeDescription`, its old name, is accepted |
 | `hoursPerWeek` | number | 1 to 80 (default 40): a fixed fee's hours a week, which set what an [unpaid hour](#unpaid-time) takes off it |
+| `wholePeriod` | boolean | a fixed fee only: an invoice covers its whole period. Work recorded later in its dates is billed by it (the entry's `invoice` has `covered: true`): never ready to bill or on another invoice, and it can still be changed |
 | `unpaid` | `{date, hours, note?}[]` | a fixed fee's [unpaid time](#unpaid-time), the whole list: one per date, hours more than 0 to 24, a note up to 200; `null` or `[]`: none |
 | `paymentMethods` | string[] | the [payment methods](#payment-methods) (their ids) printed on this client's invoice, in this order; `[]` or `null`: none (the default). Read back with the client |
 

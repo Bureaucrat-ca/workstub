@@ -424,12 +424,14 @@ for (const w of WIDTHS) {
     assert.ok(await p.getByRole("button", { name: "Fixed fee", exact: true }).isVisible(), "both choices in sight");
     assert.equal(await p.isVisible("#cl-rate"), true);
     assert.equal(await p.isVisible("#cl-feePerYear"), false, "per hour: no fee fields");
+    assert.equal(await p.getByLabel("Invoice covers its whole period").isVisible(), false, "per hour: never");
     assert.deepEqual([await p.isVisible("#cl-hoursPerWeek"), await p.locator(UNPAID).isVisible()], [false, false], "per hour: no hours a week, no unpaid time");
     await p.getByRole("button", { name: "Fixed fee", exact: true }).click();
     assert.equal(await p.isVisible("#cl-rate"), false, "fixed fee: no rate");
     const want = feeOf(w);
     for (const k of FEE_FIELDS) await p.fill(`#cl-${k}`, String(want[k]));
     assert.equal(await p.locator(UNPAID).isVisible(), true, "fixed fee: its unpaid time");
+    await p.getByLabel("Invoice covers its whole period").check();
     // A row added and removed again leaves nothing; then the two rows.
     await fillRows(p, UNPAID, [{ date: "2026-12-01", hours: 1 }]);
     await p.locator(`${UNPAID} .row .del`).click();
@@ -438,6 +440,7 @@ for (const w of WIDTHS) {
     const c = await api("GET", `/v1/clients/${encodeURIComponent(name)}`);
     for (const k of FEE_FIELDS) assert.deepEqual(c[k], want[k], `the account's ${k}`);
     assert.deepEqual(c.unpaid, unpaidOf(w), "the account's unpaid time");
+    assert.equal(c.wholePeriod, true, "the account's wholePeriod");
     assert.equal(c.rate, undefined, "a fixed-fee client keeps no rate");
     assert.equal(c.currency, "CAD", "nothing else lost");
     assert.equal(u.ws("sync").code, 0);
@@ -450,6 +453,7 @@ for (const w of WIDTHS) {
     const shown = await values(p, FEE_FIELDS.map((k) => `cl-${k}`));
     for (const k of FEE_FIELDS) assert.equal(shown[`cl-${k}`], String(want[k]), `${k} after a reload`);
     assert.deepEqual(await readRows(p, UNPAID), asForm(unpaidOf(w), ["date", "hours", "note"]), "unpaid time after a reload");
+    assert.equal(await p.getByLabel("Invoice covers its whole period").isChecked(), true, "wholePeriod after a reload");
     // The list: its fee a year, no "Set rate".
     await at(p, "#clients");
     const row = p.locator("#c-rows tr", { hasText: name });
@@ -462,7 +466,7 @@ for (const w of WIDTHS) {
     await p.fill("#cl-rate", "120");
     await save(p, "#cl-form");
     const back = await api("GET", `/v1/clients/${encodeURIComponent(name)}`);
-    assert.deepEqual([back.rate, ...FEE_FIELDS.map((k) => back[k]), back.unpaid], [120, undefined, undefined, undefined, undefined, want.invoiceDescription, undefined], "the fee's fields and unpaid time cleared");
+    assert.deepEqual([back.rate, ...FEE_FIELDS.map((k) => back[k]), back.unpaid, back.wholePeriod], [120, undefined, undefined, undefined, undefined, want.invoiceDescription, undefined, undefined], "the fee's fields and unpaid time cleared");
     await reload(p);
     await p.waitForSelector("#cl-billing", { state: "attached" });
     assert.deepEqual([await p.inputValue("#cl-billing"), await p.inputValue("#cl-rate")], ["hour", "120"]);

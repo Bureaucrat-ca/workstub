@@ -258,6 +258,41 @@ test("API: a month's fee is invoiced with no work; days already on an invoice ar
   assert.deepEqual([remade.body.document.number, remade.body.document.subtotal], [made.body.document.number, 33333.33]);
 });
 
+test("API: with wholePeriod, work later in an invoiced month is on that invoice: not ready to bill, on no new invoice, still editable", async () => {
+  const call = await emptyBook();
+  const dec = { client: "Northwind", from: "2026-12-01", to: "2026-12-31" };
+  const made = (await call("POST", "/v1/documents", dec)).body.document;
+  const late = async () => {
+    const add = await call("POST", "/v1/entries", { client: "Northwind", date: "2026-12-29", hours: 2, description: "Release" });
+    assert.equal(add.status, 200, JSON.stringify(add.body));
+    return add.body.entry?.key ?? add.body.key;
+  };
+  const earned = async () => (await call("GET", "/v1/earnings", null, { period: "previous" })).body.clients.find((c) => c.client === "Northwind");
+  // Off (the default): the later work is unbilled.
+  const first = await late();
+  assert.equal((await earned()).status, "ready");
+  assert.equal((await earned()).cycle.unbilled.hours, 2);
+  assert.equal((await call("DELETE", `/v1/entries/${encodeURIComponent(first)}`)).status < 300, true);
+  // On: it is the invoice's.
+  assert.equal((await call("PUT", "/v1/clients/Northwind", { wholePeriod: true })).status, 200);
+  assert.equal((await call("GET", "/v1/clients")).body.clients.find((c) => c.name === "Northwind").wholePeriod, true);
+  const key = await late();
+  const e = await earned();
+  assert.deepEqual([e.status, e.cycle.unbilled.hours], ["invoiced", 0]);
+  const entry = (await call("GET", "/v1/entries", null, { from: "2026-12-29", to: "2026-12-29" })).body.entries.find((x) => x.key === key);
+  assert.equal(entry.invoice?.number, made.number, "listed on the invoice");
+  assert.equal((await call("POST", "/v1/documents", { client: "Northwind", from: "2026-12-28", to: "2026-12-31" })).status, 409, "nothing to invoice");
+  assert.equal((await call("PATCH", `/v1/entries/${encodeURIComponent(key)}`, { description: "Release 1.2" })).status, 200, "still described or changed");
+  // Made again over its dates, the invoice lists it, with the same number and fee.
+  const remade = (await call("POST", "/v1/documents", dec)).body.document;
+  assert.deepEqual([remade.number, remade.subtotal, remade.entries], [made.number, made.subtotal, [key]]);
+  // Hourly clients: never, so no billable hour goes unbilled.
+  assert.equal((await call("PUT", "/v1/clients/Birchwood", { rate: 100, wholePeriod: true })).status, 200);
+  await call("POST", "/v1/documents", { client: "Birchwood", from: "2026-12-01", to: "2026-12-31" });
+  await call("POST", "/v1/entries", { client: "Birchwood", date: "2026-12-29", hours: 1, description: "Fix" });
+  assert.equal((await call("GET", "/v1/earnings", null, { period: "previous" })).body.clients.find((c) => c.client === "Birchwood").cycle.unbilled.hours, 1);
+});
+
 test("scheduled delivery: a fixed-fee client's cycle is invoiced and emailed with no work; days invoiced before are left out", async () => {
   const home = mkdtempSync(join(dir, "home-"));
   process.env.WORKSTUB_HOME = home;

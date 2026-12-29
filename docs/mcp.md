@@ -188,6 +188,7 @@ Adds a client or changes the fields given.
 | `feeUntil` | string | no, nullable | `YYYY-MM-DD`: the fee's last day |
 | `invoiceDescription` | string | no, nullable | up to 400: the invoice line's words, per hour or fixed fee; default "Professional services", in the client's language (`feeDescription`, its old name, is accepted) |
 | `hoursPerWeek` | number | no, nullable | 1 to 80 (default 40): a fixed fee's hours a week; an unpaid hour comes off at `feePerYear / (52 × hoursPerWeek)` |
+| `wholePeriod` | boolean | no, nullable | a fixed fee only: an invoice covers its whole period; work recorded later in its dates is billed by it, not billed again |
 | `unpaid` | `{date, hours, note?}[]` | no, nullable | a fixed fee's unpaid time, the whole list (one per date); to add or remove one day, `add_unpaid_time` and `remove_unpaid_time` |
 | `paymentMethods` | string[] | no, nullable | the payment methods (ids from `list_payment_methods`) printed on this client's invoice, in this order; `[]` or `null`: none |
 

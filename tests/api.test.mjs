@@ -543,7 +543,7 @@ describe("the preview is the PDF", () => {
     assert.equal(made.body.document.number, first, "preview, then Make: the same number");
     assert.equal(await numberIn(DEC), first, "made again: its own number");
     // The year it's made in, then which of that year's invoices it is: 2026-001, 2026-002…
-    const year = new Date().getFullYear();
+    const year = 2026; // the books' clock (2026-12-14), not this computer's
     assert.equal(first, `${year}-001`, "the year's first invoice");
     await call("PUT", "/v1/clients/Birchwood", {}, { feePerYear: 12000 });
     const other = { client: "Birchwood", from: "2026-12-01", to: "2026-12-31" };

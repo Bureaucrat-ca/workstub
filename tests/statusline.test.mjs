@@ -42,7 +42,7 @@ test("install wraps your status line with the same input, uninstall restores it 
 // and Codex.
 test("the line: today, the cycle and what is unbilled; amounts hidden as ••••; currencies apart", async () => {
   const { lineOf } = await import("../lib/statusline.mjs");
-  const month = new Date(day).toLocaleString("en", { month: "short" });
+  const month = new Date(`${day}T12:00:00`).toLocaleString("en", { month: "short" });
   assert.equal(lineOf(earnings), `Today 2 h · $200.00 │ ${month} 10.5 h · $1,050.00 unbilled`);
   assert.equal(lineOf({ ...earnings, hidden: true }), `Today 2 h · •••• │ ${month} 10.5 h · •••• unbilled`);
   assert.equal(lineOf(earnings, { todayGone: true }), `Today 0 h │ ${month} 10.5 h · $1,050.00 unbilled`);
@@ -53,7 +53,7 @@ test("the line: today, the cycle and what is unbilled; amounts hidden as ••�
 
 test("a client with a cap: the cycle's hours out of it", async () => {
   const { lineOf } = await import("../lib/statusline.mjs");
-  const month = new Date(day).toLocaleString("en", { month: "short" });
+  const month = new Date(`${day}T12:00:00`).toLocaleString("en", { month: "short" });
   const capped = { ...earnings, clients: [{ ...earnings.clients[0], cycle: { ...earnings.clients[0].cycle, max: 30 } }] };
   assert.equal(lineOf(capped), `Today 2 h · $200.00 │ ${month} 10.5/30 h · $1,050.00 unbilled`);
 });
@@ -217,7 +217,7 @@ test("the cached line holds no control characters, and only 3-letter currencies"
 // rate leaves the amount out (Spotnana's $1,540 beside 26.6 h of Spotnana's and Northwind's work misled).
 test("the line: no amount when some of the hours have no rate", async () => {
   const { lineOf } = await import("../lib/statusline.mjs");
-  const month = new Date(day).toLocaleString("en", { month: "short" });
+  const month = new Date(`${day}T12:00:00`).toLocaleString("en", { month: "short" });
   const cycle = { kind: "month", from: day.slice(0, 8) + "01", to: day };
   const mixed = { today: day, hidden: false,
     clients: [{ client: "Spotnana", currency: "USD", rate: 175, today: { billable: 1 }, cycle: { ...cycle, billable: 8.8 } }, { client: "Northwind", currency: "USD", rate: null, today: { billable: 0 }, cycle: { ...cycle, billable: 17.8 } }],

@@ -205,7 +205,7 @@ def role() -> str:
         {"Effect": "Allow", "Resource": f"arn:aws:s3:::{BUCKET}/*", "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:DeleteObjectVersion"]},
         # listing an account's records, every version, to export or delete them
         {"Effect": "Allow", "Resource": f"arn:aws:s3:::{BUCKET}", "Action": ["s3:ListBucket", "s3:ListBucketVersions"]},
-        {"Effect": "Allow", "Resource": f"arn:aws:ses:{REGION}:{ACCOUNT}:identity/{DOMAIN}", "Action": ["ses:SendEmail"]},
+        {"Effect": "Allow", "Resource": f"arn:aws:ses:{REGION}:{ACCOUNT}:identity/{DOMAIN}", "Action": ["ses:SendEmail", "ses:SendRawEmail"]},
         {"Effect": "Allow", "Resource": f"arn:aws:logs:{REGION}:{ACCOUNT}:log-group:/aws/lambda/{NAME}:*", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"]},
         # pings to the owner (server/pings.mjs), on the alerts topic only
         {"Effect": "Allow", "Resource": TOPIC_ARN, "Action": ["sns:Publish"]},

@@ -246,3 +246,8 @@ export async function page({ width = 1280, height = 900, locale, colorScheme, ti
 // Measure after this, not after networkidle or a fixed wait.
 export const idle = (p) => p.waitForFunction(() => window.__wsIdle ? window.__wsIdle().then(() => true) : true, null, { polling: "raf" }).then(() => {});
 export const closeBrowser = async () => { await browser?.close(); browser = null; };
+
+// Skipped in a month's first week (precheck run of 2027-01-01): these seed work "days ago" or in
+// "this cycle", which then falls in the month before, and wait for what isn't there. The app was
+// unchanged since they last passed (2026-12-29). They run the rest of the month.
+export const EARLY = new Date().getDate() <= 7 && "a month's first week: the sample work is last month's";

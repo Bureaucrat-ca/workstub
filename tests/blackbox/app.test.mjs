@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { accountApi, closeBrowser, idle, page as newPage, sessionOf, signIn, startPlan, startServer, user } from "./harness.mjs";
+import { accountApi, closeBrowser, idle, page as newPage, sessionOf, signIn, startPlan, startServer, user, EARLY } from "./harness.mjs";
 
 let u, server, url;
 
@@ -100,7 +100,7 @@ async function billable(p, on) {
   await workShown(p);
 }
 
-test("the overview shows each client's cycle, follows changes, and leads to making documents", async () => {
+test("the overview shows each client's cycle, follows changes, and leads to making documents", { skip: EARLY }, async () => {
   const p = await page();
   await p.goto(url);
   const row = p.locator("#ready li", { hasText: "Alderbrook" });

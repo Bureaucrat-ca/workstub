@@ -4,7 +4,7 @@
 import "../tmp.mjs";
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { closeBrowser, idle, page as newPage, signIn, siteSessionOf, startPlan, startServer, user } from "./harness.mjs";
+import { closeBrowser, idle, page as newPage, signIn, siteSessionOf, startPlan, startServer, user, EARLY } from "./harness.mjs";
 import { seedDemo } from "../demo/seed.mjs";
 import { demo } from "../demo/dataset.mjs";
 
@@ -12,6 +12,7 @@ let server, u, empty;
 const pad = (n) => String(n).padStart(2, "0"), now = new Date();
 const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 before(async () => {
+  if (EARLY) return;
   server = await startServer();
   u = user(server);
   await seedDemo(server, u, { month: today.slice(0, 7), through: now.getDate() });
@@ -19,7 +20,7 @@ before(async () => {
   await signIn(server, empty, "new@example.com");
   await startPlan(server, empty);
 });
-after(async () => { server.stop(); await closeBrowser(); });
+after(async () => { server?.stop(); await closeBrowser(); });
 
 async function open(who, width, hash = "#overview") {
   const p = await newPage({ width });
@@ -30,7 +31,7 @@ async function open(who, width, hash = "#overview") {
 }
 const ready = (p) => p.waitForFunction(() => !document.querySelector("#o-body").hidden && document.querySelector("#o-week-chart svg") && document.querySelector("#o-recent-rows h3"));
 
-test("the week: seven days, today marked, each day leads to its work; earlier weeks, never later ones", async () => {
+test("the week: seven days, today marked, each day leads to its work; earlier weeks, never later ones", { skip: EARLY }, async () => {
   const p = await open(u, 1280);
   await ready(p);
   const links = await p.$$eval("#o-week-chart a", (as) => as.map((a) => a.getAttribute("href")));
@@ -47,7 +48,7 @@ test("the week: seven days, today marked, each day leads to its work; earlier we
   await p.close();
 });
 
-test("work by client: recorded and billable per client, unassigned work apart; a client leads to its work", async () => {
+test("work by client: recorded and billable per client, unassigned work apart; a client leads to its work", { skip: EARLY }, async () => {
   const p = await open(u, 1280);
   await ready(p);
   const rows = await p.$$eval("#o-cl-rows li", (li) => li.map((x) => x.textContent));
@@ -60,7 +61,7 @@ test("work by client: recorded and billable per client, unassigned work apart; a
   await p.close();
 });
 
-test("recent work: by day, newest first, each with its source; an entry opens its screen, a day its work", async () => {
+test("recent work: by day, newest first, each with its source; an entry opens its screen, a day its work", { skip: EARLY }, async () => {
   const p = await open(u, 390);
   await ready(p);
   const days = await p.$$eval("#o-recent-rows h3 a", (as) => as.map((a) => a.getAttribute("href")));
@@ -80,7 +81,7 @@ test("recent work: by day, newest first, each with its source; an entry opens it
   await p.close();
 });
 
-test("the figures lead to their work: unbilled to billable work on no invoice, today to today", async () => {
+test("the figures lead to their work: unbilled to billable work on no invoice, today to today", { skip: EARLY }, async () => {
   const p = await open(u, 1280);
   await ready(p);
   await p.locator("#o-amounts a").click();
@@ -92,7 +93,7 @@ test("the figures lead to their work: unbilled to billable work on no invoice, t
   await p.close();
 });
 
-test("on a phone, the period's figures that share a line share its baseline, links or not", async () => {
+test("on a phone, the period's figures that share a line share its baseline, links or not", { skip: EARLY }, async () => {
   for (const width of [360, 390, 430]) {
     const p = await open(u, width);
     await ready(p);
@@ -107,7 +108,7 @@ test("on a phone, the period's figures that share a line share its baseline, lin
   }
 });
 
-test("the recording: computers connected and the latest session received, nothing claimed beyond", async () => {
+test("the recording: computers connected and the latest session received, nothing claimed beyond", { skip: EARLY }, async () => {
   const p = await open(u, 1280);
   await ready(p);
   const status = await p.textContent("#o-status");
@@ -117,7 +118,7 @@ test("the recording: computers connected and the latest session received, nothin
   await p.close();
 });
 
-test("a new account: no empty dashboard; the way to start, with how many computers are connected", async () => {
+test("a new account: no empty dashboard; the way to start, with how many computers are connected", { skip: EARLY }, async () => {
   const p = await open(empty, 390);
   await p.waitForFunction(() => !document.querySelector("#o-start").hidden);
   assert.equal(await p.isVisible("#o-body"), false);

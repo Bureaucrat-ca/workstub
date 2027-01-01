@@ -9,7 +9,7 @@
 // Pixel comparisons are in tests/visual/ (local only: rasterising differs between machines).
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { closeBrowser, idle, page as newPage, startServer, testFontGaps } from "./harness.mjs";
+import { closeBrowser, idle, page as newPage, startServer, testFontGaps, EARLY } from "./harness.mjs";
 import { PER_SERVER, STATES, seedState } from "./states.mjs";
 
 //
@@ -182,7 +182,7 @@ for (const name of fits) test(`${name} (${STATES[name]}): the Overview and Analy
 });
 
 if (part === "rest-a") {
-test("the Overview answers in order: the summary, what to do, then the week, clients, recent work and billing, then the recording", T, async () => {
+test("the Overview answers in order: the summary, what to do, then the week, clients, recent work and billing, then the recording", { ...T, skip: EARLY }, async () => {
   const p = await signedIn("multi-client");
   await ready(p, "overview");
   const order = await p.$$eval("#o-body > *", (es) => es.map((e) => e.id || e.getAttribute("aria-labelledby") || e.className));

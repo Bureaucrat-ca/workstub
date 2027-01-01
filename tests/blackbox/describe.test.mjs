@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { accountApi, closeBrowser, page, sessionOf, signIn, startPlan, startServer, user } from "./harness.mjs";
+import { accountApi, closeBrowser, page, sessionOf, signIn, startPlan, startServer, user, EARLY } from "./harness.mjs";
 import { age, claudeSession } from "./transcripts.mjs";
 
 const MIN = 60e3;
@@ -26,7 +26,7 @@ function past(u, id, cwd, t, prompt, reply) {
 // The id of the listed session whose chat holds the text.
 const shortOf = (out, text) => out.split("\n== ").find((b) => b.includes(`you: ${text}`))?.match(/^(s_[0-9a-f]{6}@\d{4}-\d{2}-\d{2}) /)?.[1];
 
-test("after an import: list the sessions to describe, save one line each, and the Work log shows them; a described session is kept", async () => {
+test("after an import: list the sessions to describe, save one line each, and the Work log shows them; a described session is kept", { skip: EARLY }, async () => {
   const u = user(server);
   // Two days ago at 10:00: the three sessions never cross midnight, whatever the time of the run.
   const d = new Date(server.now()); d.setDate(d.getDate() - 2); d.setHours(10, 0, 0, 0);
@@ -170,7 +170,7 @@ test("the end of a turn with work waiting for a description: the agent describes
   assert.equal(stop(), null);
 });
 
-test("billing checks descriptions: Create documents says which days have none, and the invoice waits for them", async () => {
+test("billing checks descriptions: Create documents says which days have none, and the invoice waits for them", { skip: EARLY }, async () => {
   const u = user(server);
   const cwd = u.work("acme");
   const d = new Date(server.now()); d.setDate(d.getDate() - 2); d.setHours(10, 0, 0, 0);

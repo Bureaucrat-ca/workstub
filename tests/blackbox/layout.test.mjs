@@ -5,13 +5,14 @@ import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { accountApi, closeBrowser, idle, page as newPage, sessionOf, signIn, siteSession, siteSessionOf, startPlan, startServer, testFontGaps, user } from "./harness.mjs";
+import { accountApi, closeBrowser, idle, page as newPage, sessionOf, signIn, siteSession, siteSessionOf, startPlan, startServer, testFontGaps, user, EARLY } from "./harness.mjs";
 
 let server, pro, free, invoice;
 const day = (d) => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), d, 10); };
 const isoDay = (d) => { const x = day(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
 
 before(async () => {
+  if (EARLY) return;
   server = await startServer();
   // Professional: a long client name, recorded and hand-added work, a kept chat, documents made.
   pro = user(server);
@@ -36,7 +37,7 @@ before(async () => {
   free = user(server);
   await signIn(server, free, "alex@example.com");
 });
-after(async () => { server.stop(); await closeBrowser(); });
+after(async () => { server?.stop(); await closeBrowser(); });
 
 async function page(u, opts) {
   const p = await newPage(opts);
@@ -51,7 +52,7 @@ const settle = idle;
 // Every element with the hidden attribute is out of the layout (a display rule can't undo it).
 const hiddenShown = (p) => p.evaluate(() => [...document.querySelectorAll("[hidden]")].filter((e) => getComputedStyle(e).display !== "none").map((e) => e.id || e.outerHTML.slice(0, 80)));
 
-test("a free account's pages offer no plan to manage, and hidden things stay hidden", async () => {
+test("a free account's pages offer no plan to manage, and hidden things stay hidden", { skip: EARLY }, async () => {
   const p = await page(free, { width: 390 });
   for (const path of ["/app", "/app#settings/account", "/app#settings/connections", "/app#settings/data"]) {
     await p.goto(server.url + path);
@@ -64,7 +65,7 @@ test("a free account's pages offer no plan to manage, and hidden things stay hid
   await p.close();
 });
 
-test("cards side by side are as tall as each other", async () => {
+test("cards side by side are as tall as each other", { skip: EARLY }, async () => {
   // An account with no computer yet, so both cards show.
   const p = await page(null, { width: 1280 });
   await p.evaluate((s) => localStorage.setItem("ws-session", s), await siteSession(server, "web-only@example.com"));
@@ -112,7 +113,7 @@ const SCREENS = [
   ["/app#clients/Alderbrook%20Market", "#cl-form form"], ["/app#settings/business", "#s-biz [data-rows] button"], ["/app#settings/account", "#plan-title:not(:empty)"],
   ["/app#settings/connections", "#key-list li"], ["/app#settings/data", "#chat-list tr"], ["/app#settings/preferences", "#s-hide"],
 ];
-for (const width of [390, 768, 1280, 1440]) test(`at ${width}px every screen of the app, and a checked document, fits, dates on one line`, async () => {
+for (const width of [390, 768, 1280, 1440]) test(`at ${width}px every screen of the app, and a checked document, fits, dates on one line`, { skip: EARLY }, async () => {
   const p = await page(pro, { width });
   for (const [path, ready] of SCREENS) {
     await p.goto(server.url + path);

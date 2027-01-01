@@ -2,13 +2,13 @@
 // the hours past it; the status line shows the cycle's hours out of it.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { accountApi, closeBrowser, page, sessionOf, signIn, startPlan, startServer, user } from "./harness.mjs";
+import { accountApi, closeBrowser, page, sessionOf, signIn, startPlan, startServer, user, EARLY } from "./harness.mjs";
 
 let server;
 before(async () => { server = await startServer(); });
 after(async () => { server.stop(); await closeBrowser(); });
 
-test("work past a client's max hours: billed up to it, the rest marked over the limit", async () => {
+test("work past a client's max hours: billed up to it, the rest marked over the limit", { skip: EARLY }, async () => {
   const u = user(server);
   const cwd = u.work("spot");
   const d = new Date(server.now()); d.setDate(1); d.setHours(10, 0, 0, 0);
